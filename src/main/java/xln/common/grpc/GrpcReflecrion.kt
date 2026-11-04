@@ -50,13 +50,14 @@ object GrpcReflectionUtils {
 
     fun getMethod(serviceName: String, methodName: String, descriptors: Map<String, Descriptors.FileDescriptor>) : Descriptors.MethodDescriptor? {
 
-        var method: Descriptors.MethodDescriptor? = null
         descriptors.forEach {
             val serviceDescriptor = it.value.findServiceByName(serviceName)
-            method = serviceDescriptor?.findMethodByName(methodName)
-            return@forEach
+            val method = serviceDescriptor?.findMethodByName(methodName)
+            if(method != null) {
+                return method
+            }
         }
-        return method
+        return null
     }
 
     fun getMethodType(method: Descriptors.MethodDescriptor) : MethodDescriptor.MethodType {
@@ -212,7 +213,9 @@ class GrpcReflection {
 
         ClientCalls.asyncUnaryCall(clientCall, inputMessage, callObserver)
 
-        return callObserver.publisher
+        return callObserver.publisher.doOnCancel {
+            clientCall.cancel("Reflected unary subscription cancelled", null)
+        }
 
 
     }

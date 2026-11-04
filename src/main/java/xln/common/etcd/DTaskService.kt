@@ -5,7 +5,7 @@ import etcdserverpb.Rpc
 import kotlinx.coroutines.reactive.awaitFirstOrNull
 import kotlinx.coroutines.reactive.awaitSingle
 import kotlinx.coroutines.runBlocking
-import mu.KotlinLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import mvccpb.Kv
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Service
@@ -211,7 +211,7 @@ class DTaskService(private val dTaskConfig: DTaskConfig, private val etcdClient:
         val taskPath = taskPath(root, serviceGroup, serviceName, taskId)
         val progressPath = progressPath(root, serviceGroup, serviceName, taskId)
         val statePath = statePath(root, serviceGroup, serviceName, taskId)
-        log.debug("deleting task resources with key: $taskPath, Progress: $progressPath , State $statePath", )
+        log.debug { "deleting task resources with key: $taskPath, Progress: $progressPath , State $statePath" }
         val resp = etcdClient.kvManager.transactDelete(taskPath, KVManager.TransactDelete(), listOf(progressPath, statePath)).awaitSingle()
 
         return resp.succeeded

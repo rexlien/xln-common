@@ -1,0 +1,93 @@
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+
+// Integration-only executable fixture; the production library stays a plain JAR.
+configurations {
+    r2dbcExecutableLoader {
+        canBeConsumed = false
+        canBeResolved = true
+    }
+}
+dependencies {
+    r2dbcExecutableLoader 'org.springframework.boot:spring-boot-loader'
+}
+
+gradle.projectsEvaluated {
+    def project = gradle.rootProject
+    def compileFixture = project.tasks.register('compileR2dbcExecutableFixture', JavaCompile) {
+        dependsOn project.tasks.named('classes')
+        source project.fileTree('src/test/fixtures') {
+            include 'xln/common/r2dbc/R2dbcExecutableCompatibility.java'
+        }
+        classpath = project.files(project.sourceSets.main.output.classesDirs, project.configurations.compileClasspath)
+        destinationDirectory.set(project.layout.buildDirectory.dir('classes/java/r2dbcExecutableFixture'))
+        javaCompiler.set(project.javaToolchains.compilerFor {
+            languageVersion.set(JavaLanguageVersion.of(17))
+        })
+        options.release.set(17)
+        options.annotationProcessorPath = project.configurations.annotationProcessor
+    }
+    // Spring Boot's executable format needs loader classes at the root and stored nested JARs.
+    // Use the published loader directly, without resolving application packaging build tools.
+    def executable = project.tasks.register('r2dbcExecutableFixture', Jar) {
+        dependsOn compileFixture
+        archiveBaseName.set('r2dbc-executable-compatibility')
+        archiveVersion.set('')
+        archiveClassifier.set('')
+        destinationDirectory.set(project.layout.buildDirectory.dir('r2dbc-fixture'))
+        entryCompression = ZipEntryCompression.STORED
+        manifest {
+            attributes 'Main-Class': 'org.springframework.boot.loader.launch.JarLauncher',
+                    'Start-Class': 'xln.common.r2dbc.R2dbcExecutableCompatibility',
+                    'Spring-Boot-Version': project.dependencyManagement.managedVersions['org.springframework.boot:spring-boot-loader'],
+                    'Spring-Boot-Classes': 'BOOT-INF/classes/',
+                    'Spring-Boot-Lib': 'BOOT-INF/lib/'
+        }
+        from({ project.zipTree(project.configurations.r2dbcExecutableLoader.singleFile) }) {
+            exclude 'META-INF/MANIFEST.MF'
+        }
+        into('BOOT-INF/classes') {
+            from compileFixture.flatMap { it.destinationDirectory }
+            from project.sourceSets.main.output.classesDirs
+        }
+        into('BOOT-INF/lib') {
+            from project.configurations.runtimeClasspath
+        }
+        doLast {
+            new ZipFile(archiveFile.get().asFile).withCloseable { zip ->
+                def entries = zip.entries().toList()
+                def names = entries.collect { it.name }
+                def expectedLibraries = project.configurations.runtimeClasspath.files.collect { 'BOOT-INF/lib/' + it.name }.toSet()
+                def libraries = entries.findAll { !it.directory && it.name.startsWith('BOOT-INF/lib/') }
+                def requiredSecurityLibraries = ['jackson-annotations-2.21.jar',
+                                                'jackson-core-2.21.8.jar', 'jackson-databind-2.21.8.jar',
+                                                'jackson-module-kotlin-2.21.8.jar',
+                                                'jackson-core-3.1.8.jar', 'jackson-databind-3.1.8.jar',
+                                                'jackson-module-kotlin-3.1.8.jar', 'jackson-module-scala_2.13-3.1.8.jar',
+                                                'lz4-java-1.11.4.jar', 'zstd-jni-1.5.7-14.jar', 'snappy-java-1.1.10.10.jar']
+                def manifest = new java.util.jar.Manifest(zip.getInputStream(zip.getEntry('META-INF/MANIFEST.MF')))
+                if (manifest.mainAttributes.getValue('Main-Class') != 'org.springframework.boot.loader.launch.JarLauncher' ||
+                        manifest.mainAttributes.getValue('Start-Class') != 'xln.common.r2dbc.R2dbcExecutableCompatibility' ||
+                        !names.contains('org/springframework/boot/loader/launch/JarLauncher.class') ||
+                        !names.contains('org/springframework/boot/loader/launch/LaunchedClassLoader.class') ||
+                        !names.contains('BOOT-INF/classes/xln/common/r2dbc/R2dbcExecutableCompatibility.class') ||
+                        !names.contains('BOOT-INF/classes/xln/common/config/R2DBCConfig.class') ||
+                        names.any { it.startsWith('BOOT-INF/classes/') && it ==~ /.*application[^\/]*\.ya?ml/ } ||
+                        libraries.collect { it.name }.toSet() != expectedLibraries ||
+                        requiredSecurityLibraries.any { !names.contains('BOOT-INF/lib/' + it) } ||
+                        libraries.size() != expectedLibraries.size() ||
+                        libraries.any { it.method != ZipEntry.STORED } ||
+                        !libraries.any { it.name.startsWith('BOOT-INF/lib/r2dbc-mysql-') }) {
+                    throw new GradleException('R2DBC executable fixture must retain the real Boot nested-JAR layout and complete stored runtime dependencies')
+                }
+                logger.lifecycle("Verified R2DBC executable fixture with Boot loader and ${libraries.size()} stored runtime JARs.")
+            }
+        }
+    }
+    project.tasks.named('integrationTest', Test).configure {
+        dependsOn executable
+        doFirst {
+            systemProperty 'xln.r2dbcExecutableFixture', executable.get().archiveFile.get().asFile.absolutePath
+        }
+    }
+}

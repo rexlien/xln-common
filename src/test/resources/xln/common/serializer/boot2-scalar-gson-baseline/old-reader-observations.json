@@ -1,0 +1,408 @@
+{
+  "runtime" : {
+    "jacksonCore" : "2.11.4",
+    "jacksonDatabind" : "2.11.4",
+    "jacksonKotlin" : "2.11.4",
+    "jacksonScala" : "2.11.4",
+    "kotlinStdlib" : "1.6.21",
+    "scalaLibrary" : "2.12.15",
+    "protobufPackageVersion" : null,
+    "springContext" : "5.3.8",
+    "gsonPackageVersion" : null,
+    "loadedOrigins" : {
+      "protobuf" : {
+        "className" : "com.google.protobuf.Any",
+        "artifactFile" : "com.google.protobuf-protobuf-java-3.25.1.jar",
+        "sha256" : "48a8e58a1a8f82eff141a7a388d38dfe77d7a48d5e57c9066ee37f19147e20df",
+        "packageVersion" : null
+      },
+      "kotlinStdlib" : {
+        "className" : "kotlin.KotlinVersion",
+        "artifactFile" : "org.jetbrains.kotlin-kotlin-stdlib-1.6.21.jar",
+        "sha256" : "739c526672bb337573b28f63afa8306eb088b0c3a0967f56d6c89f4a3012a492",
+        "packageVersion" : "1.6.21-release-334(1.6.21)"
+      },
+      "kotlinReflect" : {
+        "className" : "kotlin.reflect.jvm.internal.KClassImpl",
+        "artifactFile" : "org.jetbrains.kotlin-kotlin-reflect-1.6.21.jar",
+        "sha256" : "1e1f57209f7238c3fd1735a1b9339a56565507dca249f8371bf59d91f601aeaa",
+        "packageVersion" : "1.6.21-release-334(1.6.21)"
+      },
+      "gson" : {
+        "className" : "com.google.gson.Gson",
+        "artifactFile" : "com.google.code.gson-gson-2.8.9.jar",
+        "sha256" : "d3999291855de495c94c743761b8ab5176cfeabe281a5ab0d8e8d45326fd703e",
+        "packageVersion" : null
+      }
+    }
+  },
+  "cases" : {
+    "v1-integer" : {
+      "status" : "scalar-restoration",
+      "resultType" : "java.lang.Integer",
+      "semanticValue" : 7,
+      "numericTypes" : {
+        "$" : "java.lang.Integer"
+      }
+    },
+    "v1-small-long" : {
+      "status" : "scalar-restoration",
+      "resultType" : "java.lang.Integer",
+      "semanticValue" : 7,
+      "numericTypes" : {
+        "$" : "java.lang.Integer"
+      }
+    },
+    "v1-large-long" : {
+      "status" : "scalar-restoration",
+      "resultType" : "java.lang.Long",
+      "semanticValue" : 2147483648,
+      "numericTypes" : {
+        "$" : "java.lang.Long"
+      }
+    },
+    "v1-double" : {
+      "status" : "scalar-restoration",
+      "resultType" : "java.lang.Double",
+      "semanticValue" : 1.25,
+      "numericTypes" : {
+        "$" : "java.lang.Double"
+      }
+    },
+    "v1SmallLongTyped" : {
+      "status" : "typed-restoration",
+      "resultType" : "java.lang.Long",
+      "semanticValue" : 7,
+      "numericTypes" : {
+        "$" : "java.lang.Long"
+      }
+    },
+    "v1-sample.jsonTyped" : {
+      "status" : "typed-restoration",
+      "resultType" : "xln.common.serializer.GenericJacksonRedisSerializerTest$SampleValue",
+      "semanticValue" : {
+        "label" : "synthetic",
+        "count" : 7
+      },
+      "numericTypes" : {
+        "$.count" : "java.lang.Integer"
+      }
+    },
+    "v1-sample.jsonGeneric" : {
+      "status" : "typed-restoration",
+      "resultType" : "xln.common.serializer.GenericJacksonRedisSerializerTest$SampleValue",
+      "semanticValue" : {
+        "label" : "synthetic",
+        "count" : 7
+      },
+      "numericTypes" : {
+        "$.count" : "java.lang.Integer"
+      }
+    },
+    "v1-primitive-null.jsonTyped" : {
+      "status" : "typed-restoration",
+      "resultType" : "xln.common.serializer.GenericJacksonRedisSerializerTest$SampleValue",
+      "semanticValue" : {
+        "label" : "synthetic",
+        "count" : 0
+      },
+      "numericTypes" : {
+        "$.count" : "java.lang.Integer"
+      }
+    },
+    "v1-primitive-null.jsonGeneric" : {
+      "status" : "typed-restoration",
+      "resultType" : "xln.common.serializer.GenericJacksonRedisSerializerTest$SampleValue",
+      "semanticValue" : {
+        "label" : "synthetic",
+        "count" : 0
+      },
+      "numericTypes" : {
+        "$.count" : "java.lang.Integer"
+      }
+    },
+    "v2-integer" : {
+      "status" : "scalar-restoration",
+      "resultType" : "java.lang.Integer",
+      "semanticValue" : 7,
+      "numericTypes" : {
+        "$" : "java.lang.Integer"
+      }
+    },
+    "v2-small-long" : {
+      "status" : "scalar-restoration",
+      "resultType" : "java.lang.Integer",
+      "semanticValue" : 7,
+      "numericTypes" : {
+        "$" : "java.lang.Integer"
+      }
+    },
+    "v2-large-long" : {
+      "status" : "scalar-restoration",
+      "resultType" : "java.lang.Long",
+      "semanticValue" : 2147483648,
+      "numericTypes" : {
+        "$" : "java.lang.Long"
+      }
+    },
+    "v2-double" : {
+      "status" : "scalar-restoration",
+      "resultType" : "java.lang.Double",
+      "semanticValue" : 1.25,
+      "numericTypes" : {
+        "$" : "java.lang.Double"
+      }
+    },
+    "v2SmallLongTyped" : {
+      "status" : "typed-restoration",
+      "resultType" : "java.lang.Long",
+      "semanticValue" : 7,
+      "numericTypes" : {
+        "$" : "java.lang.Long"
+      }
+    },
+    "v2-sample.jsonTyped" : {
+      "status" : "typed-restoration",
+      "resultType" : "xln.common.serializer.GenericJacksonRedisSerializerTest$SampleValue",
+      "semanticValue" : {
+        "label" : "synthetic",
+        "count" : 7
+      },
+      "numericTypes" : {
+        "$.count" : "java.lang.Integer"
+      }
+    },
+    "v2-sample.jsonGeneric" : {
+      "exceptionChain" : [ "org.springframework.data.redis.serializer.SerializationException", "com.fasterxml.jackson.databind.exc.InvalidTypeIdException" ],
+      "status" : "rejected"
+    },
+    "v2-primitive-null.jsonTyped" : {
+      "status" : "typed-restoration",
+      "resultType" : "xln.common.serializer.GenericJacksonRedisSerializerTest$SampleValue",
+      "semanticValue" : {
+        "label" : "synthetic",
+        "count" : 0
+      },
+      "numericTypes" : {
+        "$.count" : "java.lang.Integer"
+      }
+    },
+    "v2-primitive-null.jsonGeneric" : {
+      "exceptionChain" : [ "org.springframework.data.redis.serializer.SerializationException", "com.fasterxml.jackson.databind.exc.InvalidTypeIdException" ],
+      "status" : "rejected"
+    },
+    "bridgeNested" : {
+      "status" : "map-restoration",
+      "resultType" : "java.util.LinkedHashMap",
+      "semanticValue" : {
+        "integer" : 7.0,
+        "large" : 2.147483648E9,
+        "fraction" : 1.25,
+        "enabled" : true,
+        "text" : "中文\uD83D\uDE42",
+        "blank" : "",
+        "nested" : {
+          "count" : 3.0
+        },
+        "items" : [ 2.0, "字", null, {
+          "count" : 4.0
+        } ],
+        "emptyMap" : { },
+        "emptyList" : [ ]
+      },
+      "numericTypes" : {
+        "$.integer" : "java.lang.Double",
+        "$.large" : "java.lang.Double",
+        "$.fraction" : "java.lang.Double",
+        "$.nested.count" : "java.lang.Double",
+        "$.items[0]" : "java.lang.Double",
+        "$.items[3].count" : "java.lang.Double"
+      }
+    },
+    "bridgeEmptyMap" : {
+      "status" : "map-restoration",
+      "resultType" : "java.util.LinkedHashMap",
+      "semanticValue" : { },
+      "numericTypes" : { }
+    },
+    "bridgeNullProperty" : {
+      "status" : "null-property",
+      "resultType" : "null",
+      "semanticValue" : null,
+      "numericTypes" : { }
+    },
+    "bridge-string.json" : {
+      "status" : "string-restoration",
+      "resultType" : "java.lang.String",
+      "semanticValue" : "中文\uD83D\uDE42 \"quoted\"\\\n",
+      "numericTypes" : { }
+    },
+    "bridge-empty-string.json" : {
+      "status" : "string-restoration",
+      "resultType" : "java.lang.String",
+      "semanticValue" : "",
+      "numericTypes" : { }
+    },
+    "bridge-string-null.json" : {
+      "status" : "string-restoration",
+      "resultType" : "java.lang.String",
+      "semanticValue" : "null",
+      "numericTypes" : { }
+    },
+    "bridge-integer.json" : {
+      "status" : "scalar-coercion",
+      "resultType" : "java.lang.String",
+      "semanticValue" : "7",
+      "numericTypes" : { }
+    },
+    "bridge-double.json" : {
+      "status" : "scalar-coercion",
+      "resultType" : "java.lang.String",
+      "semanticValue" : "1.25",
+      "numericTypes" : { }
+    },
+    "bridge-boolean.json" : {
+      "status" : "scalar-coercion",
+      "resultType" : "java.lang.String",
+      "semanticValue" : "true",
+      "numericTypes" : { }
+    },
+    "bridge-array.json" : {
+      "status" : "fallback-empty-string",
+      "resultType" : "java.lang.String",
+      "semanticValue" : "",
+      "numericTypes" : { }
+    },
+    "bridgeEmptyArray" : {
+      "status" : "entry-array-map-restoration",
+      "resultType" : "java.util.LinkedHashMap",
+      "semanticValue" : { },
+      "numericTypes" : { }
+    },
+    "bridgeEntryArray" : {
+      "status" : "entry-array-map-restoration",
+      "resultType" : "java.util.LinkedHashMap",
+      "semanticValue" : {
+        "key" : 7.0
+      },
+      "numericTypes" : {
+        "$.key" : "java.lang.Double"
+      }
+    },
+    "direct-null.json" : {
+      "status" : "fallback-empty-string",
+      "resultType" : "java.lang.String",
+      "semanticValue" : "",
+      "numericTypes" : { }
+    },
+    "direct-malformed-object.json" : {
+      "status" : "fallback-empty-string",
+      "resultType" : "java.lang.String",
+      "semanticValue" : "",
+      "numericTypes" : { }
+    },
+    "direct-malformed-array.json" : {
+      "status" : "fallback-empty-string",
+      "resultType" : "java.lang.String",
+      "semanticValue" : "",
+      "numericTypes" : { }
+    },
+    "bridgeMalformedEnclosing" : {
+      "exceptionChain" : [ "com.fasterxml.jackson.core.io.JsonEOFException" ],
+      "status" : "rejected"
+    },
+    "utilsBridgeTyped" : {
+      "status" : "typed-restoration",
+      "resultType" : "xln.common.serializer.ObjectSerializerBridgeTest$BridgeValue",
+      "semanticValue" : {
+        "value" : {"count":7.0,"items":[2.0,null]}
+      },
+      "numericTypes" : {
+        "$.value.count" : "java.lang.Double",
+        "$.value.items[0]" : "java.lang.Double"
+      }
+    },
+    "v1-default-bridge.jsonTyped" : {
+      "status" : "typed-restoration",
+      "resultType" : "xln.common.serializer.ObjectSerializerBridgeTest$BridgeValue",
+      "semanticValue" : {
+        "value" : {"count":7.0,"items":[2.0,null]}
+      },
+      "numericTypes" : {
+        "$.value.count" : "java.lang.Double",
+        "$.value.items[0]" : "java.lang.Double"
+      }
+    },
+    "v1-default-bridge.jsonGeneric" : {
+      "status" : "typed-restoration",
+      "resultType" : "xln.common.serializer.ObjectSerializerBridgeTest$BridgeValue",
+      "semanticValue" : {
+        "value" : {"count":7.0,"items":[2.0,null]}
+      },
+      "numericTypes" : {
+        "$.value.count" : "java.lang.Double",
+        "$.value.items[0]" : "java.lang.Double"
+      }
+    },
+    "v1-custom-bridge.jsonTyped" : {
+      "status" : "typed-restoration",
+      "resultType" : "xln.common.serializer.ObjectSerializerBridgeTest$BridgeValue",
+      "semanticValue" : {
+        "value" : {"count":7.0,"items":[2.0,null]}
+      },
+      "numericTypes" : {
+        "$.value.count" : "java.lang.Double",
+        "$.value.items[0]" : "java.lang.Double"
+      }
+    },
+    "v1-custom-bridge.jsonGeneric" : {
+      "status" : "typed-restoration",
+      "resultType" : "xln.common.serializer.ObjectSerializerBridgeTest$BridgeValue",
+      "semanticValue" : {
+        "value" : {"count":7.0,"items":[2.0,null]}
+      },
+      "numericTypes" : {
+        "$.value.count" : "java.lang.Double",
+        "$.value.items[0]" : "java.lang.Double"
+      }
+    },
+    "v2-default-bridge.jsonTyped" : {
+      "status" : "typed-restoration",
+      "resultType" : "xln.common.serializer.ObjectSerializerBridgeTest$BridgeValue",
+      "semanticValue" : {
+        "value" : {"count":7.0,"items":[2.0,null]}
+      },
+      "numericTypes" : {
+        "$.value.count" : "java.lang.Double",
+        "$.value.items[0]" : "java.lang.Double"
+      }
+    },
+    "v2-default-bridge.jsonGeneric" : {
+      "exceptionChain" : [ "org.springframework.data.redis.serializer.SerializationException", "com.fasterxml.jackson.databind.exc.InvalidTypeIdException" ],
+      "status" : "rejected"
+    },
+    "v2-custom-bridge.jsonTyped" : {
+      "status" : "typed-restoration",
+      "resultType" : "xln.common.serializer.ObjectSerializerBridgeTest$BridgeValue",
+      "semanticValue" : {
+        "value" : {"count":7.0,"items":[2.0,null]}
+      },
+      "numericTypes" : {
+        "$.value.count" : "java.lang.Double",
+        "$.value.items[0]" : "java.lang.Double"
+      }
+    },
+    "v2-custom-bridge.jsonGeneric" : {
+      "status" : "typed-restoration",
+      "resultType" : "xln.common.serializer.ObjectSerializerBridgeTest$BridgeValue",
+      "semanticValue" : {
+        "value" : {"count":7.0,"items":[2.0,null]}
+      },
+      "numericTypes" : {
+        "$.value.count" : "java.lang.Double",
+        "$.value.items[0]" : "java.lang.Double"
+      }
+    }
+  },
+  "fixtureInputs" : 33
+}

@@ -1,7 +1,6 @@
 package xln.common.config;
 
 import lombok.val;
-import org.apache.commons.collections.map.HashedMap;
 import org.apache.spark.SparkConf;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.ConfigurationProperties;

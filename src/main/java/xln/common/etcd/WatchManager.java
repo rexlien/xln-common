@@ -139,6 +139,7 @@ public class WatchManager {
     }
 
     private final GrpcFluxStream<Rpc.WatchRequest, Rpc.WatchResponse> watchStream;
+    private final Disposable connectionEvents;
 
     private final EmitterProcessor<Rpc.WatchResponse> eventProcessor;
     private final Flux<Rpc.WatchResponse> eventSource;
@@ -177,7 +178,8 @@ public class WatchManager {
 
 
         //this.sink = sinkFuture.get();
-        eventProcessor = EmitterProcessor.create();
+        // Safe watches temporarily remove their last observer while reconnecting; shutdown owns completion.
+        eventProcessor = EmitterProcessor.create(false);
         sink = eventProcessor.sink();
         eventSource = eventProcessor.map((r) -> {
             return r;
@@ -211,7 +213,7 @@ public class WatchManager {
         };
 
         //register
-        this.watchStream.getConnectionEventSource().subscribe((r) ->{
+        this.connectionEvents = this.watchStream.getConnectionEventSource().subscribe((r) ->{
 
             if (r == GrpcFluxStream.ConnectionEvent.RE_CONNECTED) {
                 log.info("Watch manager reconnected");
@@ -259,12 +261,17 @@ public class WatchManager {
     }
 
     public void shutdown() {
-        watchStream.onCompleted();
-        watchCommands.clear();
-        subscribers.forEach((k, v) -> {
-            v.dispose();
-        });
-        sink.complete();
+        connectionEvents.dispose();
+        try {
+            watchStream.onCompleted();
+            watchCommands.clear();
+            subscribers.forEach((k, v) -> {
+                v.dispose();
+            });
+            sink.complete();
+        } finally {
+            serializeExecutor.shutdownNow();
+        }
         log.info("Watch manager shutdown");
 
     }
@@ -346,11 +353,7 @@ public class WatchManager {
 
     public void subscribeEventSource(long watchId, Consumer<Rpc.WatchResponse> cb) {
 
-        var subscriber = this.eventSource.doOnEach(r -> {
-            if(r.get().getWatchId() == watchId) {
-                cb.accept(r.get());
-            }
-        }).subscribe();
+        var subscriber = this.eventSource.filter(response -> response.getWatchId() == watchId).subscribe(cb);
         subscribers.put(watchId, subscriber);
 
     }

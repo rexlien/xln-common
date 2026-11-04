@@ -1,0 +1,1 @@
+{"java_class":"xln.common.serializer.HistoricalScalaSerializerTest$ScalaEnvelope","items":["first","second"],"entries":{"key":"value"},"present":"some-value","absent":null}

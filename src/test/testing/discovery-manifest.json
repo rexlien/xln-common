@@ -1,0 +1,1113 @@
+{
+  "schemaVersion": 1,
+  "legacySourceCounts": {
+    "classes": 12,
+    "declarations": 38
+  },
+  "legacyCoverageComplete": false,
+  "legacy": [
+    {
+      "source": "src/test/java/xln/common/test/CacheTest.java",
+      "className": "xln.common.test.CacheTest",
+      "methods": [
+        "testRedisCache",
+        "testCaffeineCache",
+        "testNativeCache"
+      ],
+      "disposition": "reconciled",
+      "checkpoint": "5.1",
+      "reason": "Broad application/profile context and fixed cache keys; isolate actual Redis/cache configuration and lifecycle.",
+      "methodDispositions": {
+        "testRedisCache": {
+          "disposition": "characterized",
+          "replacements": [
+            "xln.common.redis.RedisCacheContainerTest#configuredReactiveCachePreservesNullMarkersAndEffectiveTtl",
+            "xln.common.redis.RedisCacheContainerTest#reactiveCacheAspectLoadsOnceAndReloadsAfterExpiry",
+            "xln.common.redis.RedisCacheContainerTest#synchronousCacheAndPrefixEvictionRemainExplicitBaselineLimitations"
+          ],
+          "reason": "Separate actual reactive support from original synchronous/prefix expectations.",
+          "qualification": "Synchronous typed/callable/annotation loading, ignored configured prefixes and ineffective eviction/clear are explicit baseline limitations, not positive synchronous support. Characterization passes on the upgraded runtime; historical source establishes preexistence, not executed old-runtime equivalence."
+        },
+        "testCaffeineCache": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.redis.RedisCacheContainerTest#caffeineAnnotationsLoadOnceExposeNativeMapAndBoundSize",
+            "xln.common.cache.CacheServiceLifecycleTest#initializationMakesConfiguredLocalCachesUsable"
+          ],
+          "reason": "Actual annotation loader count, typed value and bounded native size replace fixed keys/profile.",
+          "qualification": "Private context/server; no production profile or cross-service claim."
+        },
+        "testNativeCache": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.redis.RedisCacheContainerTest#caffeineAnnotationsLoadOnceExposeNativeMapAndBoundSize"
+          ],
+          "reason": "A nonempty native map with semantic key/value assertions replaces unchecked iteration and identity comparisons.",
+          "qualification": "No arbitrary eviction ordering promise."
+        }
+      }
+    },
+    {
+      "source": "src/test/java/xln/common/test/ExpressionTest.kt",
+      "className": "xln.common.test.ExpressionTest",
+      "methods": [
+        "testPathGet",
+        "testJsonReadArrayPathGet",
+        "testValueEvaluator",
+        "testConditionEvaluator",
+        "testProgressConditionEvaluator"
+      ],
+      "disposition": "reconciled",
+      "checkpoint": "5.2",
+      "reason": "Broad application/profile context imports task handler; pure cases need extraction and HTTP cases need bounded guaranteed server cleanup.",
+      "methodDispositions": {
+        "testPathGet": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.expression.ExpressionCompatibilityTest#mapPathsReturnValuesAndNullForMissingDescendants"
+          ],
+          "reason": "Preserves exact integer lookup and all three missing/scalar-descendant null assertions without the broad application context.",
+          "qualification": "Exact pure path assertions run without the legacy broad context; no integration or provider lifecycle claim."
+        },
+        "testJsonReadArrayPathGet": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.expression.ExpressionCompatibilityTest#jsonArrayPathsNormalizeLeadingSlashesAndRejectInvalidOrOutOfRangeIndexes"
+          ],
+          "reason": "Preserves JSON array/map lookup, leading-slash normalization and invalid-bracket null behavior; makes the real array boundary explicit.",
+          "qualification": "The legacy three-item fixture and CollectionUtils implementation both permit index 2; this candidate changes the stale test expectation, not production semantics. Explicit baseline assertion correction: actions[2] == null -> actions[2] equals the third map with numeric progress 3; actions[3] == null. The legacy fixture contains three array entries."
+        },
+        "testValueEvaluator": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.expression.ExpressionCompatibilityTest#valueConditionsPreserveNumericStringCoercion"
+          ],
+          "reason": "Preserves all five actual asynchronous ConstantValue/ValueCondition comparisons and adds a false equal-boundary greater-than result.",
+          "qualification": "Uses the actual startEvalAsync entry point; method-resolution-only APIAction tests are not treated as substitutes."
+        },
+        "testConditionEvaluator": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.expression.ExpressionCompatibilityTest#conditionEvaluatorResolvesLocalJsonResponsePaths"
+          ],
+          "reason": "Uses actual Context/GeneralDataProvider, bounded immediate local HTTP JSON and both original response-path/coercion comparisons plus a false threshold.",
+          "qualification": "Provider HTTP caching may share one response across the two _resPath extractions; no two-request promise is inferred. Source-future cancellation, cache cleanup and bounded server disposal are present; complete internal GlobalScope/cached-Mono cancellation is not claimed."
+        },
+        "testProgressConditionEvaluator": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.expression.ExpressionCompatibilityTest#progressEvaluatorResolvesLocalJsonResponsePathsAndReportsProgress"
+          ],
+          "reason": "Preserves actual async progress evaluation through the local HTTP provider and requires root/child booleans, one child and exact coerced current/target pairs.",
+          "qualification": "The original asserted only Result.result; the replacement strengthens progress assertions. Internal GlobalScope/cached-Mono cancellation remains separately qualified; this is not a provider lifecycle redesign."
+        }
+      }
+    },
+    {
+      "source": "src/test/java/xln/common/test/GrpcTest.kt",
+      "className": "xln.common.test.GrpcTest",
+      "methods": [
+        "testReflection"
+      ],
+      "disposition": "reconciled",
+      "checkpoint": "5.2",
+      "reason": "Broad application/profile context, fixed external gRPC port, missing assertions and channel shutdown.",
+      "methodDispositions": {
+        "testReflection": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.grpc.GrpcReflectionLookupCompatibilityTest#methodLookupSurvivesUnrelatedDescriptorOrderAndKeepsAbsentResult",
+            "xln.common.grpc.GrpcReflectionLocalTest#owningReflectionDiscoversLocalUnaryServiceAndReturnsExactJson",
+            "xln.common.grpc.GrpcReflectionLocalTest#owningReflectedUnaryCallPreservesApplicationStatusAndContextDeadline",
+            "xln.common.grpc.GrpcReflectionLocalTest#cancellingReflectedUnaryPublisherCancelsOnlyItsServerCall"
+          ],
+          "reason": "Replace external localhost:47000 reflection with nullable log-only output and an unclosed channel by registered descriptor lookup plus an ephemeral generated-control/v1alpha-reflection fixture with exact descriptors, unary JSON/count and cleanup. Related registered cases add explicit application-status, inherited-context-deadline and remote-cancellation assertions.",
+          "qualification": "Controlled local unary harness only. The inherited gRPC Context deadline is not a new built-in timeout policy. Channel shutdown is cleanup, not publisher cancellation proof. Fast response/subscription ordering and streaming support remain unqualified."
+        }
+      }
+    },
+    {
+      "source": "src/test/java/xln/common/test/KafkaTest.java",
+      "className": "xln.common.test.KafkaTest",
+      "methods": [
+        "testProduceAndConsume",
+        "testConsumeExceptionWhileMaintainOrder",
+        "testProtoKafka",
+        "testFailedRetry",
+        "testKafkaMessage"
+      ],
+      "disposition": "reconciled",
+      "checkpoint": "5.2",
+      "reason": "Broad application/profile context, old container module, fixed topics, random failures, unbounded waits and incomplete client/subscription cleanup.",
+      "methodDispositions": {
+        "testProduceAndConsume": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.kafka.KafkaServiceContainerTest#jsonIntegerRoundTripsThroughTheBroker"
+          ],
+          "reason": "Preserves the actual JSON Integer 123/null-key send/receive path and adds exact Integer typing, correlation 71, successful metadata and broker-confirmed offset 1 after payload assertions.",
+          "qualification": "Actual JSON Integer serializer typing, correlation and confirmed broker offset are asserted against a private broker."
+        },
+        "testConsumeExceptionWhileMaintainOrder": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.kafka.KafkaServiceContainerTest#retryOncePreservesPartitionOrderAndNeverCommitsAcrossTheFailedRecord",
+            "xln.common.kafka.KafkaConsumerBridgeTest#acknowledgeDoesNotPretendThatBrokerCommitHasCompleted",
+            "xln.common.kafka.KafkaConsumerBridgeTest#aLaterCommitWaitsForAnEarlierUnacknowledgedRecord"
+          ],
+          "reason": "Replaces random failures and indefinite queue/semaphore coordination with one deterministic failed offset, complete per-partition success/attempt sequences and actual broker committed offsets.",
+          "qualification": "The smaller deterministic record set replaces the random 90-record pattern; record volume is not treated as a contract. Acknowledgment is distinguished from broker-confirmed commit. No exactly-once guarantee is asserted. Retired branch (unsafe_execution_pattern): Randomly fail record processing and wait indefinitely for semaphore completion. Deterministic retry-once failure, bounded completion and explicit order/offset assertions express the same intent reliably. Supporting or distinct companion references: xln.common.kafka.KafkaConsumerBridgeTest#acknowledgeDoesNotPretendThatBrokerCommitHasCompleted (supporting ack commit distinction); xln.common.kafka.KafkaConsumerBridgeTest#aLaterCommitWaitsForAnEarlierUnacknowledgedRecord (supporting commit order)."
+        },
+        "testProtoKafka": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.kafka.KafkaServiceContainerTest#generatedProtobufMessageRoundTripsThroughTheBroker"
+          ],
+          "reason": "Preserves actual generated protobuf send/Any receive/null-key/commit behavior, asserting the complete payload including both fields and confirmed broker offset.",
+          "qualification": "The original only conditionally unpacked/logged the payload and did not require a successful payload branch."
+        },
+        "testFailedRetry": {
+          "disposition": "characterized",
+          "replacements": [
+            "xln.common.kafka.KafkaServiceContainerTest#invalidProtobufProducerValueReportsSerializationFailureWithoutRetryLog",
+            "xln.common.kafka.KafkaProducerContractTest#failureEmitsCorrelatedResultThenSignalsOriginalFailure",
+            "xln.common.kafka.KafkaProducerContractTest#protobufFailureWritesTheExactRetryEnvelopeOnce"
+          ],
+          "reason": "The legacy method directly sent Integer 123 through ProtoKafkaSerializer, which accepts Any. The candidate requires one correlated failed result, the same terminal serialization/type rejection, no appended broker record and no retry-log interaction.",
+          "qualification": "Despite its name, the legacy method did not call sendMessage or assert any retry. The exact Retry envelope unit covers a distinct sendMessage failure path and is not represented as direct-producer equivalence. Supporting or distinct companion references: xln.common.kafka.KafkaProducerContractTest#failureEmitsCorrelatedResultThenSignalsOriginalFailure (supporting generic send failure); xln.common.kafka.KafkaProducerContractTest#protobufFailureWritesTheExactRetryEnvelopeOnce (companion distinct sendMessage recovery contract)."
+        },
+        "testKafkaMessage": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.storage.StorageCompatibilityTest#nestedRetryAndKafkaMessagesSurviveStoreAndProtoLogRoundTripsAndDelete",
+            "xln.common.kafka.KafkaProducerContractTest#protobufFailureWritesTheExactRetryEnvelopeOnce"
+          ],
+          "reason": "Requires both persisted direct KafkaMessage and Retry(KafkaMessage) entries, exact nested Any envelopes, topic/key, both hello/hello2 fields and empty iteration after deleting captured keys.",
+          "qualification": "The storage test uses an actual ProtoLogService and private native store. The mocked producer-log capture alone is not persisted-data proof. Optional legacy unpack branches and swallowed decode failures are replaced by required entries/identity assertions. Supporting or distinct companion references: xln.common.kafka.KafkaProducerContractTest#protobufFailureWritesTheExactRetryEnvelopeOnce (supporting envelope construction)."
+        }
+      }
+    },
+    {
+      "source": "src/test/java/xln/common/test/MongoTest.java",
+      "className": "xln.common.test.MongoTest",
+      "methods": [
+        "TestOperations"
+      ],
+      "disposition": "reconciled",
+      "checkpoint": "5.1",
+      "reason": "Broad application/profile context, destructive shared collection operations and log-only result checks.",
+      "methodDispositions": {
+        "TestOperations": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.mongo.MongoServiceContainerTest#owningServiceSupportsCrudIndexesProtobufAndClosesClients"
+          ],
+          "reason": "Exact sync/reactive CRUD, typed child/grandchild restoration, unique index rejection, protobuf and owning client shutdown replace destructive shared log-only operations.",
+          "qualification": "Standalone synthetic Mongo fixture; no replica-set transaction/failover certification."
+        }
+      }
+    },
+    {
+      "source": "src/test/java/xln/common/test/RedisTest.kt",
+      "className": "xln.common.test.RedisTest",
+      "methods": [
+        "runScript",
+        "testPubSub",
+        "rateLimit",
+        "radissonLock"
+      ],
+      "disposition": "reconciled",
+      "checkpoint": "5.1",
+      "reason": "Broad application/profile context, fixed Redis keys, unbounded reactive operations and incomplete assertions/subscription cleanup.",
+      "methodDispositions": {
+        "runScript": {
+          "disposition": "characterized",
+          "replacements": [
+            "xln.common.redis.RedisServiceContainerTest#configuredScriptsReturnDeterministicSetAndHashResults"
+          ],
+          "reason": "Actual default numeric script/state assertions and explicit array-result rejection; custom reactive JSON decoding is qualified separately.",
+          "qualification": "Default synchronous/reactive array decoding remains a baseline rejection. Historical controlled sync SPI result is diagnostic, not historical network execution."
+        },
+        "testPubSub": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.redis.RedisCacheInvalidationContainerTest#cacheEventsInvalidateOnlySelectedCaffeineKeyAfterReadiness",
+            "xln.common.redis.RedisCacheInvalidationContainerTest#cacheEventsClearOnlyNamedCaffeineCacheAfterReadiness",
+            "xln.common.redis.RedisCacheInvalidationContainerTest#cacheEventsClearSelectedCaffeineManagerAfterReadiness",
+            "xln.common.cache.CacheControllerCompatibilityTest#cancelledSourceRemovesOnlyItsOwnRedisListener"
+          ],
+          "reason": "Exact readiness nonce, selected effects, sibling isolation and cancellation replace inactive/log-only publication.",
+          "qualification": "No empty Redis eviction implementation is represented as fixed."
+        },
+        "rateLimit": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.redis.RedisServiceContainerTest#rateLimiterScriptsPreserveCountsExpiryAndLimits"
+          ],
+          "reason": "Exact counts/release/expiry/TTL/limits/private derived keys replace sleep and unasserted operations.",
+          "qualification": "Single private Redis; no production load or cluster qualification."
+        },
+        "radissonLock": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.redis.RedisServiceContainerTest#redissonSemaphoreAcquiresRejectsAndReleasesPrivatePermit"
+          ],
+          "reason": "Maintained public reactive client, bounded permit/rejection/release/reacquisition and shutdown replace old internal cast.",
+          "qualification": "Lease expiration and distributed contention remain unqualified."
+        }
+      }
+    },
+    {
+      "source": "src/test/java/xln/common/test/RocksDBTest.java",
+      "className": "xln.common.test.RocksDBTest",
+      "methods": [
+        "testBasic",
+        "testIterate",
+        "testKeyCompare"
+      ],
+      "disposition": "reconciled",
+      "checkpoint": "5.2",
+      "reason": "Broad application/profile context, fixed filesystem directory, incomplete native resource cleanup and fixed sleeps.",
+      "methodDispositions": {
+        "testBasic": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.storage.StorageCompatibilityTest#nestedRetryAndKafkaMessagesSurviveStoreAndProtoLogRoundTripsAndDelete",
+            "xln.common.storage.StorageCompatibilityTest#storePersistsEmptyAndProtobufValuesAcrossCrudIterationAndReopen",
+            "xln.common.storage.StorageCompatibilityTest#storeCloseReleasesDatabaseAndOwnedWriteOptions"
+          ],
+          "reason": "Preserves direct safePut/get with Command.Retry.parser(), exact kafka://kafka0 path and all CacheTask wrapper fields, while using private temporary storage and native cleanup.",
+          "qualification": "General existing CRUD/Any tests are supporting coverage; the added nested Command assertions retain the exact legacy payload shape. The fixed ./rocksDBTest directory and leaked Options/store are not preserved. Supporting or distinct companion references: xln.common.storage.StorageCompatibilityTest#storePersistsEmptyAndProtobufValuesAcrossCrudIterationAndReopen (supporting general crud reopen); xln.common.storage.StorageCompatibilityTest#storeCloseReleasesDatabaseAndOwnedWriteOptions (supporting native cleanup)."
+        },
+        "testIterate": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.storage.StorageCompatibilityTest#protoLogRangeUsesInclusiveBoundsAndLegacyAsciiKeyOrder",
+            "xln.common.storage.StorageCompatibilityTest#protoLogRangeIterationClosesNativeIteratorOnCompletionAndCallbackFailure",
+            "xln.common.storage.StorageCompatibilityTest#nestedRetryAndKafkaMessagesSurviveStoreAndProtoLogRoundTripsAndDelete"
+          ],
+          "reason": "Replaces sleep-separated log-only ranges with distinguishable Any(Retry(CacheTask)) values at deterministic same-width timestamp keys, exact inclusive lower/upper entries, exact order and before/after exclusion.",
+          "qualification": "The range test seeds backing keys to control time boundaries; supporting cases separately exercise actual ProtoLog log writing. The unchanged old-data/CRUD/reopen/native-handle cases remain registered but are not inferred merely from test totals. Supporting or distinct companion references: xln.common.storage.StorageCompatibilityTest#protoLogRangeIterationClosesNativeIteratorOnCompletionAndCallbackFailure (supporting actual log write and iterator cleanup); xln.common.storage.StorageCompatibilityTest#nestedRetryAndKafkaMessagesSurviveStoreAndProtoLogRoundTripsAndDelete (supporting actual log write)."
+        },
+        "testKeyCompare": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.storage.StorageCompatibilityTest#protoLogRangeUsesInclusiveBoundsAndLegacyAsciiKeyOrder"
+          ],
+          "reason": "Preserves all original Arrays.compare/Guava ASCII key comparisons, adds corresponding unsigned boundary checks and checks actual native iteration order in the same owning storage case.",
+          "qualification": "Bytes use explicit UTF-8; this is an ASCII timestamp-key qualification, not arbitrary-Unicode or signed/unsigned byte equivalence. No redundant comparison-only suite is introduced."
+        }
+      }
+    },
+    {
+      "source": "src/test/java/xln/common/test/SchedulerTest.java",
+      "className": "xln.common.test.SchedulerTest",
+      "methods": [
+        "TestScheduler",
+        "TestInitCron"
+      ],
+      "disposition": "reconciled",
+      "checkpoint": "5.2",
+      "reason": "Broad application/profile context, unbounded future/semaphore waits, fixed sleeps and swallowed failures.",
+      "methodDispositions": {
+        "TestScheduler": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.service.SchedulerServiceLifecycleTest#scheduledJobCanBeRescheduledAndDeleted",
+            "xln.common.service.SchedulerServiceLifecycleTest#contextCloseShutsDownStartedQuartzScheduler"
+          ],
+          "reason": "Uses actual SchedulerService/Quartz to observe first firing, reschedule the existing trigger, assert start/end/key/interval and LAST_INTERVAL, then explicitly delete a separate still-live job and its triggers.",
+          "qualification": "The current reSchedule implementation ignores its interval argument; the replacement deliberately passes the same interval and makes no changed-interval promise. Callback failures are returned to the owning test and cleanup observes scheduler/workers with deadlines. Supporting or distinct companion references: xln.common.service.SchedulerServiceLifecycleTest#contextCloseShutsDownStartedQuartzScheduler (supporting context lifecycle)."
+        },
+        "TestInitCron": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.service.SchedulerServiceLifecycleTest#configuredCronJobExecutesAfterInitialization",
+            "xln.common.service.SchedulerServiceLifecycleTest#contextCloseShutsDownStartedQuartzScheduler"
+          ],
+          "reason": "Replaces a bare static semaphore wait with explicit in-memory cron configuration, actual initialization, exact cron/job/trigger identity and a bounded observed successful harmless job result.",
+          "qualification": "No legacy YAML/profile body was read and no parity with unknown old cron values is claimed. The test qualifies the owning configured-init scheduling path, not an external production cron configuration. Supporting or distinct companion references: xln.common.service.SchedulerServiceLifecycleTest#contextCloseShutsDownStartedQuartzScheduler (supporting context lifecycle)."
+        }
+      }
+    },
+    {
+      "source": "src/test/java/xln/common/test/UtilTest.java",
+      "className": "xln.common.test.UtilTest",
+      "methods": [
+        "testEtcd",
+        "testEtcdInc",
+        "testRandom"
+      ],
+      "disposition": "reconciled",
+      "checkpoint": "5.2",
+      "reason": "Broad application/profile context even for random utility case; etcd cases use fixed keys and unbounded calls.",
+      "methodDispositions": {
+        "testEtcd": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.etcd.EtcdServiceContainerTest#owningKvManagerPreservesCrudCasBinaryMessagesAndCounterConvention"
+          ],
+          "reason": "Replace fixed-key generated-stub put/range/CAS logging and unbounded waits with private-container owning KVManager CRUD, exact ranges/counts, failed/successful CAS and stored revision assertions.",
+          "qualification": "Single-member plaintext etcd 3.6.5 only. The old log-only output is not a passing baseline; no production cluster, TLS, server-major or multi-member equivalence is claimed."
+        },
+        "testEtcdInc": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.etcd.EtcdServiceContainerTest#owningKvManagerPreservesCrudCasBinaryMessagesAndCounterConvention"
+          ],
+          "reason": "Replace fixed atomicCount key, unbounded blocks and logged results with exact deletion, owning inc results zero then one, stored versions one then two and independent raw-byte verification.",
+          "qualification": "Preserves the existing previous-version convention and _ignored stored bytes. It does not change inc into a conventional first-result-one counter."
+        },
+        "testRandom": {
+          "disposition": "characterized",
+          "replacements": [
+            "xln.common.utils.RandomSequenceCompatibilityTest#fixedSignedInputsProduceEveryPositionExactlyOnce"
+          ],
+          "reason": "Replaces random samples with nine fixed signed offset/base pairs and all 256 indices; asserts range, uniqueness, equality with every expected position and deterministic repeated sequence.",
+          "qualification": "Integer.MIN_VALUE offsets retain the preexisting Math.abs(int) limitation and are not covered by a universal signed-int success claim. A MIN_VALUE base is included at modulus 256; this does not remove the distinct MIN_VALUE-offset limitation. This mapping covers only testRandom, not UtilTest's separately owned etcd declarations."
+        }
+      }
+    },
+    {
+      "source": "src/test/java/xln/common/test/UtilTestKt.kt",
+      "className": "xln.common.test.UtilTestKt",
+      "methods": [
+        "testConfigStore",
+        "testConfigStoreWatch",
+        "testEtcdProtoMessage",
+        "testEtcdWatcher",
+        "testEtcdRewatch",
+        "testEtcdSafeWatch",
+        "testDtaskService",
+        "testScheduleDTaskCreateAndCancel",
+        "testDTaskHandler"
+      ],
+      "disposition": "reconciled",
+      "checkpoint": "5.2",
+      "reason": "Broad application/profile context, shared-network etcd helper, fixed keys, unbounded futures and incomplete lifecycle cleanup.",
+      "methodDispositions": {
+        "testConfigStore": {
+          "disposition": "retired",
+          "replacements": [],
+          "reason": "The runBlocking body is empty and asserts no behavior. Retire the empty declaration rather than counting it as preserved service coverage.",
+          "qualification": "Retirement is based on the exact original source, not a test result. Meaningful ConfigStore intent is separately mapped through testConfigStoreWatch; this retirement establishes no behavioral or acceptance evidence."
+        },
+        "testConfigStoreWatch": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.etcd.ConfigStoreContainerTest#owningConfigStoreInitializesUpdatesDeletesAndReRegistersAfterReconnect"
+          ],
+          "reason": "Replace nullable shared-profile startWatch/store plus a fixed sleep with actual registerWatch, INIT snapshot, server-created acknowledgement, exact packed Config updates/version/cache deletion and reconnect re-registration assertions.",
+          "qualification": "Reconnect is qualified through registerWatch across actual same-container-ID/process restart behind a stable private loopback relay with freshly inspected backend mapping. Bare startWatch automatic re-registration, unwatched-directory empty maps and deletion while offline are not promised."
+        },
+        "testEtcdProtoMessage": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.etcd.EtcdServiceContainerTest#owningKvManagerPreservesCrudCasBinaryMessagesAndCounterConvention"
+          ],
+          "reason": "Replace the fixed-key DTask ID-only Kotlin assertion with full generated DTask scalar/schedule/Any-map equality, owning binary putMessage/getMessage, independent stored bytes, overwrite/version and deleted-message absence.",
+          "qualification": "Protobuf DTO persistence only. DTask allocation, progress, scheduling and handlers are qualified by their separately named cases."
+        },
+        "testEtcdWatcher": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.etcd.EtcdServiceContainerTest#owningWatchDeliversCreatedPutDeleteAndStopsSelectedWatch"
+          ],
+          "reason": "Replace fixed watchDir state and an unbounded future with actual owning server-created acknowledgements before writes, correlated PUT/DELETE/prevKV/revision assertions, acknowledged selected cancellation and an active isolated sibling watch.",
+          "qualification": "The cancellation assertion uses a sibling event stream barrier rather than elapsed silence; owning delivery and cleanup are required."
+        },
+        "testEtcdRewatch": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.etcd.EtcdServiceContainerTest#safeWatchReinitializesSnapshotAndResumesAfterPrivateEtcdRestart"
+          ],
+          "reason": "Replace the old helper restart/fixed mapping and unbounded future with the same owning client/watch ID across a same-container-ID Docker restart, fresh inspected dynamic mapping, independent health, new disconnect/reconnect/created observations and a correlated fresh event.",
+          "qualification": "The safeWatch case exercises safeStartWatch/reconnect machinery and snapshot assertions through a stable private raw TCP relay across actual same-server restart/backend-port relocation. The owning endpoint/channel are unchanged; Docker published-port stability, gap-free/exactly-once recovery are not claimed."
+        },
+        "testEtcdSafeWatch": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.etcd.EtcdServiceContainerTest#safeWatchReinitializesSnapshotAndResumesAfterPrivateEtcdRestart"
+          ],
+          "reason": "Preserve initial snapshot, newer value, persisted resnapshot after restart and fresh post-reconnect value intent with bounded exact bytes/versions/prevKV, same-watch creation acknowledgements, sibling isolation and safeUnWatch confirmation.",
+          "qualification": "Actual same-server restart/backend-port relocation through an unchanged private relay endpoint. Repeated snapshots or duplicate events are allowed. No stale-cache deletion, gap-free delivery, Docker port stability or exactly-once promise."
+        },
+        "testDtaskService": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.etcd.DTaskServiceContainerTest#owningTaskAllocationAndProgressPreserveStoredProtobufAcrossUpdates"
+          ],
+          "reason": "Replace nullable shared-profile allocation/list/progress assertions with actual DTaskService, isolated dot-free task namespace, IDs zero/one, duplicate exclusion, exact stored task/listing and strict binary progress zero then one with version assertions.",
+          "qualification": "Binary progress zero then one passes, but transactModifyAndPut logs a binary-to-JSON parse error; its replacement callback ignores the parsed null. General read-modify callback correctness is not established and no KV repair is included. targetProgress remains the existing ignored argument because DTaskProgress has no target field."
+        },
+        "testScheduleDTaskCreateAndCancel": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.etcd.DTaskServiceContainerTest#owningScheduledTaskCancellationRemovesOnlyVersionedOwnedState"
+          ],
+          "reason": "Preserve actual schedule/progress/versioned-state/cancel/absence intent with exact binary task/state revisions, stale version deletion rejection after reschedule, current cancellation of all three owned resources and unchanged sibling task/progress/state.",
+          "qualification": "Progress is created once so cancellation does not depend on the separate second-update probe. Service CRUD/version/cancellation coverage, not Quartz timing or handler behavior."
+        },
+        "testDTaskHandler": {
+          "disposition": "characterized",
+          "replacements": [
+            "xln.common.etcd.DTaskServiceContainerTest#controlledHandlerProcessesAndEndsOnlyItsOwnedScheduledTasks"
+          ],
+          "reason": "The prepared controlled harness covers actual DTaskScheduler/DTaskService watch delivery, exact handle callback/state, selected versioned deletion, retained-task external cancellation and one forced-removal handleEnd callback, with an isolated sibling and exact owned JobKey deletion request.",
+          "qualification": "Partial positive-contract characterization. The captured existing SchedulerService runner with handleRate zero does not prove real Quartz timing, timed-expiry handleEnd, scheduled-start enforcement or prepopulated scheduler constructor safety. Standalone DTaskScheduler watch release is not fixed; the owning fixture explicitly releases its watch."
+        }
+      }
+    },
+    {
+      "source": "src/test/java/xln/common/test/WebTest.kt",
+      "className": "xln.common.test.WebTest",
+      "methods": [
+        "testHttpUtils"
+      ],
+      "disposition": "reconciled",
+      "checkpoint": "5.2",
+      "reason": "Profile-based legacy web slice and swallowed exceptions; replace with explicit isolated HTTP assertions.",
+      "methodDispositions": {
+        "testHttpUtils": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.utils.HttpUtilsRequestCompatibilityTest#retryOnceRepeatsServerFailureAndReturnsSuccessfulResponse",
+            "xln.common.utils.HttpUtilsRequestCompatibilityTest#serverErrorPreservesStatusAndResponseBody",
+            "xln.common.utils.HttpUtilsRequestCompatibilityTest#retryDoesNotRepeatClientError"
+          ],
+          "reason": "Replaces swallowed/log-only server/client failures with exact local 503 status/body, retry-once recovery/body/count and non-retried 400/404 body/count assertions.",
+          "qualification": "Local owned endpoints replace the profile/application-context coupling."
+        }
+      }
+    },
+    {
+      "source": "src/test/java/xln/common/test/WebTest2.kt",
+      "className": "xln.common.test.WebTest2",
+      "methods": [
+        "testTimeout"
+      ],
+      "disposition": "reconciled",
+      "checkpoint": "5.2",
+      "reason": "Broad application/profile context, fixed external HTTP endpoints and swallowed errors; replace with bounded local HTTP tests.",
+      "methodDispositions": {
+        "testTimeout": {
+          "disposition": "replaced",
+          "replacements": [
+            "xln.common.utils.HttpUtilsRequestCompatibilityTest#configuredResponseTimeoutCancelsPendingHttpExchange",
+            "xln.common.utils.HttpUtilsRequestCompatibilityTest#timeoutCancelsPendingHttpExchange",
+            "xln.common.utils.HttpUtilsRequestCompatibilityTest#subscriberCancellationCancelsPendingHttpExchange",
+            "xln.common.utils.HttpUtilsRequestCompatibilityTest#retryDoesNotRepeatClientError"
+          ],
+          "reason": "Requires actual local pending-response timeout, exact Netty timeout retry exhaustion with two attempts and both cancellations, and exact 404/body/no-retry behavior under bounded local ownership.",
+          "qualification": "The existing RequestBuilder timeout is distinct from the added explicit Netty responseTimeout case. No TCP connect-timeout coverage is claimed by the retired 127.0.0.2 experiment or by the replacement local response-timeout assertions. Retired branch (log_only_environment_probe): Attempt GET http://127.0.0.2:<application-port>/timeout and log/swallow any exception as a supposed connection timeout. The old method asserted no exception type or timing, and loopback routing/refusal does not deterministically establish a TCP connect timeout. Retire this address experiment with explicit coordinator review; do not add a black-hole IP or guessed unused port. Branch coverage claim: none_for_TCP_connect_timeout. Supporting or distinct companion references: xln.common.utils.HttpUtilsRequestCompatibilityTest#timeoutCancelsPendingHttpExchange (supporting RequestBuilder deadline); xln.common.utils.HttpUtilsRequestCompatibilityTest#subscriberCancellationCancelsPendingHttpExchange (supporting subscriber cancellation); xln.common.utils.HttpUtilsRequestCompatibilityTest#retryDoesNotRepeatClientError (primary 404 status branch)."
+        }
+      }
+    }
+  ],
+  "unit": [
+    {
+      "className": "xln.common.mongo.MongoServiceConfigurationTest",
+      "source": "src/test/java/xln/common/mongo/MongoServiceConfigurationTest.java",
+      "methods": [
+        "syncKeepsUriDefaultsAndPublicAccessorsAndClosesClient",
+        "reactiveAppliesConfiguredSettingsAndProtobufConversionsAndClosesClient",
+        "syncRejectsNegativeConnectionTimeoutBeforeCreatingClient",
+        "syncRejectsNegativeMinimumPoolSizeBeforeCreatingClient"
+      ]
+    },
+    {
+      "className": "xln.common.mongo.ProtobufMongoConverterTest",
+      "source": "src/test/java/xln/common/mongo/ProtobufMongoConverterTest.java",
+      "methods": [
+        "httpApiRoundTripsThroughMongoConverters",
+        "registeredAnyRoundTripsThroughMongoConverters",
+        "malformedHttpApiPreservesNullResult",
+        "unknownAnyTypePreservesNullResult",
+        "unregisteredAnyWritePreservesExplicitFailure"
+      ]
+    },
+    {
+      "className": "xln.common.r2dbc.R2dbcConfigurationTest",
+      "source": "src/test/java/xln/common/r2dbc/R2dbcConfigurationTest.java",
+      "methods": [
+        "createsNativeMysqlFactoryWithoutOpeningAnExternalConnection",
+        "sessionCollationIsPreservedAndDatabaseCreationIsDisabled",
+        "transactionManagerUsesTheSuppliedFactory"
+      ]
+    },
+    {
+      "className": "xln.common.serializer.GenericJacksonRedisSerializerTest",
+      "source": "src/test/java/xln/common/serializer/GenericJacksonRedisSerializerTest.java",
+      "methods": [
+        "v1NullAndEmptyInputs",
+        "v2NullAndEmptyInputs",
+        "bothVariantsRoundTripStrings",
+        "v1DefaultDtoRetainsTypeAndIgnoresUnknownFields",
+        "v2DefaultDtoRequiresAnExplicitReadType",
+        "bothVariantsSupportCustomTypeProperty",
+        "bothVariantsPreserveNullValueMetadata",
+        "v1NestedCollectionsCarryContainerMetadata",
+        "v2NestedCollectionsOmitContainerMetadataAndSupportTypedReads",
+        "v1ReadsImmutableHistoricalFixtures",
+        "v2ReadsImmutableHistoricalFixturesWithSupportedReadTypes",
+        "currentOutputMatchesHistoricalBytesAndReportsActualRuntimeVersions",
+        "bothVariantsPreserveScalarNumberBytesAndReadTypes",
+        "bothVariantsPreservePrimitiveNullCoercion"
+      ]
+    },
+    {
+      "className": "xln.common.serializer.ObjectSerializerBridgeTest",
+      "source": "src/test/java/xln/common/serializer/ObjectSerializerBridgeTest.java",
+      "methods": [
+        "annotatedValuesPreserveNestedMapListScalarsAndUnicode",
+        "annotatedValuesPreserveEmptyMapAndNull",
+        "annotatedStringsRetainJsonQuotingAndScalarFallback",
+        "annotatedTopLevelArraysRetainEmptyStringFallback",
+        "malformedInputRetainsEmptyStringFallback",
+        "typedStorageBridgeOmitsNestedTypeMetadata"
+      ]
+    },
+    {
+      "className": "xln.common.context.ContextLifecycleTest",
+      "source": "src/test/java/xln/common/context/ContextLifecycleTest.java",
+      "methods": [
+        "initializationLoadsConfiguredResourcesInTheOwningContext"
+      ]
+    },
+    {
+      "className": "xln.common.cache.CacheServiceLifecycleTest",
+      "source": "src/test/java/xln/common/cache/CacheServiceLifecycleTest.java",
+      "methods": [
+        "initializationMakesConfiguredLocalCachesUsable"
+      ]
+    },
+    {
+      "className": "xln.common.redis.RedisServiceLifecycleTest",
+      "source": "src/test/java/xln/common/redis/RedisServiceLifecycleTest.java",
+      "methods": [
+        "initializationLoadsScriptsAndContextCloseDestroysOwnedFactories",
+        "shutdownAttemptsAllOwnedResourcesWhenListenerDestroyFails"
+      ]
+    },
+    {
+      "className": "xln.common.cache.CacheControllerCompatibilityTest",
+      "source": "src/test/kotlin/xln/common/cache/CacheControllerCompatibilityTest.kt",
+      "methods": [
+        "inactiveSourceKeepsNullableConsumerContract",
+        "activeSourceRejectsNullConsumerAndDeliversValues",
+        "narrowContextClosesCacheSubscription",
+        "cancelledSourceRemovesOnlyItsOwnRedisListener"
+      ]
+    },
+    {
+      "className": "xln.common.controller.EtcdHealthIndicatorCompatibilityTest",
+      "source": "src/test/kotlin/xln/common/controller/EtcdHealthIndicatorCompatibilityTest.kt",
+      "methods": [
+        "connectedAndIdleStatesStayUpAndOtherStatesStayDown"
+      ]
+    },
+    {
+      "className": "xln.common.dist.ClusterLeaseRetryCompatibilityTest",
+      "source": "src/test/kotlin/xln/common/dist/ClusterLeaseRetryCompatibilityTest.kt",
+      "methods": [
+        "leaseErrorsKeepRetryingWithBoundedBackoffUntilCancelled"
+      ]
+    },
+    {
+      "className": "xln.common.web.rest.RestControllerNullBodyCompatibilityTest",
+      "source": "src/test/kotlin/xln/common/web/rest/RestControllerNullBodyCompatibilityTest.kt",
+      "methods": [
+        "mongoNullJsonAndMalformedJsonKeepStatusAndEmptyBody",
+        "etcdNullJsonAndMalformedJsonKeepStatusAndEmptyBody"
+      ]
+    },
+    {
+      "className": "xln.common.web.WebErrorCompatibilityTest",
+      "source": "src/test/java/xln/common/web/WebErrorCompatibilityTest.java",
+      "methods": [
+        "optionsKeepStatusAndRedactSensitiveFields",
+        "legacyBooleanEntryPointPreservesTraceControl",
+        "jakartaValidationRetainsBadRequestBody"
+      ]
+    },
+    {
+      "className": "xln.common.aspect.ConfigBeanPostProcessorCompatibilityTest",
+      "source": "src/test/java/xln/common/aspect/ConfigBeanPostProcessorCompatibilityTest.java",
+      "methods": [
+        "inheritedAspectFieldsStillInvokeBeanAccessors"
+      ]
+    },
+    {
+      "className": "xln.common.annotation.EnvironmentConditionCompatibilityTest",
+      "source": "src/test/java/xln/common/annotation/EnvironmentConditionCompatibilityTest.java",
+      "methods": [
+        "disabledGateAllowsClass",
+        "enabledGateKeepsOrdinaryScannedClassesAllowed",
+        "enabledGateLeavesMethodMetadataAllowed"
+      ]
+    },
+    {
+      "className": "xln.common.application.ApplicationExclusionCompatibilityTest",
+      "source": "src/test/java/xln/common/application/ApplicationExclusionCompatibilityTest.java",
+      "methods": [
+        "optionalQuartzExclusionRetainsMongoExclusionsWithoutLoadingApplication"
+      ]
+    },
+    {
+      "className": "xln.common.kafka.KafkaProducerContractTest",
+      "source": "src/test/java/xln/common/kafka/KafkaProducerContractTest.java",
+      "methods": [
+        "nativeSuccessPreservesCorrelationMetadataAndPublisherOrder",
+        "failureEmitsCorrelatedResultThenSignalsOriginalFailure",
+        "ignoredSendInitiatesOnceAndAdditionalSubscribersNeverResend",
+        "protobufFailureWritesTheExactRetryEnvelopeOnce",
+        "mappedDefaultsAndAllNamedUnnamedAndReplacedHandlesAreOwnedUntilShutdown",
+        "closingAHandleTwiceDestroysItsTemplateAndFactoryOnce"
+      ]
+    },
+    {
+      "className": "xln.common.kafka.KafkaConsumerBridgeTest",
+      "source": "src/test/java/xln/common/kafka/KafkaConsumerBridgeTest.java",
+      "methods": [
+        "acknowledgeDoesNotPretendThatBrokerCommitHasCompleted",
+        "aLaterCommitWaitsForAnEarlierUnacknowledgedRecord",
+        "commitFailureIsReportedToTheRequestingRecord",
+        "revocationFencesOldCallbacksWithoutTerminatingTheFlux",
+        "cancellationFailsPendingCommitsAndStopsTheContainerOnce",
+        "zeroDemandPausesAndQueueOverflowFailsInsteadOfBufferingWithoutLimit",
+        "blockingCommitOnDownstreamWorkerProgressesThroughIdleConsumerCallback",
+        "configuredAutoCommitModeStillConfirmsExplicitNativeCommit",
+        "shutdownCompletesActiveSafeStreamAndPreventsLateResubscription",
+        "shutdownCancelsPendingSafeRetryWithoutResubscribing",
+        "retriableCommitFailureRetriesLatestContiguousOffsetWithoutEarlyConfirmation",
+        "revocationFencesRetriableCommitBeforeAnotherAttempt",
+        "retriableCommitFailureStopsAtHistoricalAttemptLimit"
+      ]
+    },
+    {
+      "className": "xln.common.cache.ReactiveRedisCacheTtlCompatibilityTest",
+      "source": "src/test/java/xln/common/cache/ReactiveRedisCacheTtlCompatibilityTest.java",
+      "methods": [
+        "fixedTtlAppliesToAllExistingWritePaths",
+        "ttlFunctionSeesOriginalNullWhileStorageRetainsNullMarker"
+      ]
+    },
+    {
+      "className": "xln.common.utils.HttpUtilsHeaderCompatibilityTest",
+      "source": "src/test/java/xln/common/utils/HttpUtilsHeaderCompatibilityTest.java",
+      "methods": [
+        "stringBodyKeepsDefaultAndCaseInsensitiveExplicitContentType",
+        "formBodyKeepsDefaultAndCaseInsensitiveExplicitContentType"
+      ]
+    },
+    {
+      "className": "xln.common.expression.APIActionMethodCompatibilityTest",
+      "source": "src/test/java/xln/common/expression/APIActionMethodCompatibilityTest.java",
+      "methods": [
+        "resolutionKeepsStandardMethodsAndRejectsNullUnknownAndDifferentCase"
+      ]
+    },
+    {
+      "className": "xln.common.grpc.MessageDifferencerUnknownGroupCompatibilityTest",
+      "source": "src/test/java/xln/common/grpc/MessageDifferencerUnknownGroupCompatibilityTest.java",
+      "methods": [
+        "addedUnknownGroupKeepsCompactUnredactedFormatting",
+        "emptyUnknownGroupKeepsEmptyBracesFormatting"
+      ]
+    },
+    {
+      "className": "xln.common.r2dbc.R2dbcUrlCompatibilityTest",
+      "source": "src/test/java/xln/common/r2dbc/R2dbcUrlCompatibilityTest.java",
+      "methods": [
+        "missingPartsUseLegacyDefaults",
+        "explicitLocalhostAndAuthorityValuesAreRetained",
+        "nonblankQueryOptionsOverrideAuthorityAndPath",
+        "lastRepeatedValueWinsAndBlankQueryValuesAreIgnored",
+        "suppliedEmptyAuthorityPasswordIsRetained",
+        "authorityAndPathArePercentDecodedBeforeCredentialSplitting",
+        "queryDecodingRetainsLegacyReservedDelimiterAndPlusBehavior",
+        "ipv6BracketsAreRemovedAndAuthorityPortZeroUsesDefault",
+        "lowercaseMysqlAndRecursiveJdbcPrefixesAreAccepted",
+        "unsupportedAndUppercaseSchemesFailWithoutEchoingCredentials",
+        "unrelatedDriverQueryKeysRemainIgnored",
+        "disableSslModeIsRetained",
+        "preferSslModeIsRetained",
+        "requireSslModeIsRetained",
+        "verifyCaSslModeIsRetained",
+        "verifyFullSslModeIsRetained",
+        "pemFilePathsAreRetainedWithoutReadingFiles",
+        "invalidSslModesFailWithoutEchoingCredentials",
+        "malformedUrlsFailWithoutEchoingCredentials",
+        "clientCertificateAndKeyMustBeConfiguredTogether"
+      ]
+    },
+    {
+      "className": "xln.common.utils.HttpUtilsRequestCompatibilityTest",
+      "source": "src/test/java/xln/common/utils/HttpUtilsRequestCompatibilityTest.java",
+      "methods": [
+        "successfulRequestPreservesMethodUriHeadersBodyAndResponseStatus",
+        "serverErrorPreservesStatusAndResponseBody",
+        "retryOnceRepeatsServerFailureAndReturnsSuccessfulResponse",
+        "retryDoesNotRepeatClientError",
+        "timeoutCancelsPendingHttpExchange",
+        "subscriberCancellationCancelsPendingHttpExchange",
+        "configuredResponseTimeoutCancelsPendingHttpExchange"
+      ]
+    },
+    {
+      "className": "xln.common.etcd.ConfigStoreLifecycleCompatibilityTest",
+      "source": "src/test/java/xln/common/etcd/ConfigStoreLifecycleCompatibilityTest.java",
+      "methods": [
+        "contextCloseDisposesWatchSubscribersAndTerminatesOwnedExecutor",
+        "contextCloseCancelsConnectionEventSubscription"
+      ]
+    },
+    {
+      "className": "xln.common.service.SchedulerServiceLifecycleTest",
+      "source": "src/test/java/xln/common/service/SchedulerServiceLifecycleTest.java",
+      "methods": [
+        "contextCloseShutsDownStartedQuartzScheduler",
+        "scheduledJobCanBeRescheduledAndDeleted",
+        "configuredCronJobExecutesAfterInitialization"
+      ]
+    },
+    {
+      "className": "xln.common.storage.StorageCompatibilityTest",
+      "source": "src/test/java/xln/common/storage/StorageCompatibilityTest.java",
+      "methods": [
+        "readsFrozenRocksDb6295DataFromExplicitPortableCopy",
+        "storePersistsEmptyAndProtobufValuesAcrossCrudIterationAndReopen",
+        "storeCloseReleasesDatabaseAndOwnedWriteOptions",
+        "storageServiceClosesEveryDatabaseAndSharedOptionsOnDestroy",
+        "protoLogIterationClosesNativeIteratorOnCompletionAndCallbackFailure",
+        "protoLogRangeIterationClosesNativeIteratorOnCompletionAndCallbackFailure",
+        "storeCanReopenSameInstanceAfterClose",
+        "failedOpenReleasesOwnedResourcesAndCanBeClosed",
+        "nestedRetryAndKafkaMessagesSurviveStoreAndProtoLogRoundTripsAndDelete",
+        "protoLogRangeUsesInclusiveBoundsAndLegacyAsciiKeyOrder"
+      ]
+    },
+    {
+      "className": "xln.common.etcd.EtcdClientLifecycleCompatibilityTest",
+      "source": "src/test/java/xln/common/etcd/EtcdClientLifecycleCompatibilityTest.java",
+      "methods": [
+        "localGeneratedServicesWorkAndContextCloseTerminatesClientResources"
+      ]
+    },
+    {
+      "className": "xln.common.etcd.WatchManagerLifecycleCompatibilityTest",
+      "source": "src/test/java/xln/common/etcd/WatchManagerLifecycleCompatibilityTest.java",
+      "methods": [
+        "shutdownTerminatesStartedWatchExecutor"
+      ]
+    },
+    {
+      "className": "xln.common.grpc.GrpcFluxStreamLifecycleCompatibilityTest",
+      "source": "src/test/java/xln/common/grpc/GrpcFluxStreamLifecycleCompatibilityTest.java",
+      "methods": [
+        "terminalChannelDoesNotRegisterReconnectWatcherAfterError",
+        "reconnectCallbackStopsWhenChannelTransitionsToShutdown"
+      ]
+    },
+    {
+      "className": "xln.common.serializer.HistoricalKotlinSerializerTest",
+      "source": "src/test/kotlin/xln/common/serializer/HistoricalKotlinSerializerTest.kt",
+      "methods": [
+        "bothVariantsReadHistoricalNestedKotlinValues",
+        "bothVariantsPreserveMissingFieldDefaultsAndExplicitNullableNull",
+        "bothVariantsPreserveNonNullableInputFailures",
+        "bothVariantsPreserveHistoricalKotlinOutputMetadata"
+      ]
+    },
+    {
+      "className": "xln.common.serializer.HistoricalScalaSerializerTest",
+      "source": "src/test/java/xln/common/serializer/HistoricalScalaSerializerTest.java",
+      "methods": [
+        "v2ReadsHistoricalScala212ListMapAndOptions",
+        "v2PreservesHistoricalScalaGenericReadDisposition",
+        "v2ComparesScala213OutputWithHistoricalRepresentation"
+      ]
+    },
+    {
+      "className": "xln.common.serializer.HistoricalProtobufSerializerTest",
+      "source": "src/test/java/xln/common/serializer/HistoricalProtobufSerializerTest.java",
+      "methods": [
+        "owningMapperReadsHistoricalMessageAndRegisteredAny",
+        "owningMapperPreservesHistoricalMetadataAndUnknownFields",
+        "owningMapperPreservesUnregisteredAnyFailure"
+      ]
+    },
+    {
+      "className": "xln.common.grpc.GrpcReflectionLookupCompatibilityTest",
+      "source": "src/test/kotlin/xln/common/grpc/GrpcReflectionLookupCompatibilityTest.kt",
+      "methods": [
+        "methodLookupSurvivesUnrelatedDescriptorOrderAndKeepsAbsentResult"
+      ]
+    },
+    {
+      "className": "xln.common.expression.ExpressionCompatibilityTest",
+      "source": "src/test/kotlin/xln/common/expression/ExpressionCompatibilityTest.kt",
+      "methods": [
+        "mapPathsReturnValuesAndNullForMissingDescendants",
+        "jsonArrayPathsNormalizeLeadingSlashesAndRejectInvalidOrOutOfRangeIndexes",
+        "valueConditionsPreserveNumericStringCoercion",
+        "conditionEvaluatorResolvesLocalJsonResponsePaths",
+        "progressEvaluatorResolvesLocalJsonResponsePathsAndReportsProgress"
+      ]
+    },
+    {
+      "className": "xln.common.utils.RandomSequenceCompatibilityTest",
+      "source": "src/test/java/xln/common/utils/RandomSequenceCompatibilityTest.java",
+      "methods": [
+        "fixedSignedInputsProduceEveryPositionExactlyOnce"
+      ]
+    },
+    {
+      "className": "xln.common.etcd.SafeWatchReconnectCompatibilityTest",
+      "source": "src/test/kotlin/xln/common/etcd/SafeWatchReconnectCompatibilityTest.kt",
+      "methods": [
+        "reconnectSnapshotRetriesTransientFailureBeforeRecreatingSameWatch"
+      ]
+    },
+    {
+      "className": "xln.common.log.LogbackCompatibilityTest",
+      "source": "src/test/java/xln/common/log/LogbackCompatibilityTest.java",
+      "methods": [
+        "includedAppenderRetainsStructuredMarkersAndThreshold",
+        "encoderRetainsContextMetadataAndThrowable"
+      ]
+    },
+    {
+      "className": "xln.common.json.JsonSmartCompatibilityTest",
+      "source": "src/test/java/xln/common/json/JsonSmartCompatibilityTest.java",
+      "methods": [
+        "jsonPathRetainsNestedFilteringAndMutation",
+        "generatedAccessorRetainsBeanConstructionAndRoundTrip",
+        "strictParserRejectsTrailingControlCharacterAndContent"
+      ]
+    }
+  ],
+  "integration": [
+    {
+      "className": "xln.common.testing.ContainerSmokeTest",
+      "source": "src/integrationTest/java/xln/common/testing/ContainerSmokeTest.java",
+      "methods": [
+        "startsIsolatedRedisAndStopsIt"
+      ]
+    },
+    {
+      "className": "xln.common.mongo.MongoServiceContainerTest",
+      "source": "src/integrationTest/java/xln/common/mongo/MongoServiceContainerTest.java",
+      "methods": [
+        "owningServiceSupportsCrudIndexesProtobufAndClosesClients",
+        "reactiveTemplateReadsHistoricalProtobufAndAnyDocumentsWithoutCandidateWrites"
+      ]
+    },
+    {
+      "className": "xln.common.r2dbc.R2dbcTransactionContainerTest",
+      "source": "src/integrationTest/java/xln/common/r2dbc/R2dbcTransactionContainerTest.java",
+      "methods": [
+        "owningFactoryAndTransactionManagerCommitAndRollbackAgainstMysql"
+      ]
+    },
+    {
+      "className": "xln.common.kafka.KafkaServiceContainerTest",
+      "source": "src/integrationTest/java/xln/common/kafka/KafkaServiceContainerTest.java",
+      "methods": [
+        "retryOncePreservesPartitionOrderAndNeverCommitsAcrossTheFailedRecord",
+        "unacknowledgedRecordIsRedeliveredAndExplicitCommitIsBrokerVisible",
+        "demandControlsDeliveryAndCancellationStopsOwnedResources",
+        "builtInKeyedPartitioningPreservesMurmur2Affinity",
+        "configuredAutoCommitModeAcceptsExplicitConfirmedCommit",
+        "sameSubscriptionSurvivesBrokerRebalanceAndFencesRevokedOffsets",
+        "generatedProtobufMessageRoundTripsThroughTheBroker",
+        "jsonIntegerRoundTripsThroughTheBroker",
+        "invalidProtobufProducerValueReportsSerializationFailureWithoutRetryLog"
+      ]
+    },
+    {
+      "className": "xln.common.r2dbc.R2dbcTlsContainerTest",
+      "source": "src/integrationTest/java/xln/common/r2dbc/R2dbcTlsContainerTest.java",
+      "methods": [
+        "requireEncryptsSelectAgainstLocallyTrustedServer",
+        "verifyCaEncryptsSelectWithLocalCa",
+        "verifyFullEncryptsSelectForCertificateSubjectAlternativeName",
+        "verifyCaRejectsWrongTrustCa",
+        "verifyFullRejectsWrongHostname",
+        "preferAllowsPlainConnectionWhenTlsIsDisabled",
+        "requireRejectsPlainConnectionWhenTlsIsDisabled",
+        "defaultDisabledSslRejectsColdCachingSha2Authentication"
+      ]
+    },
+    {
+      "className": "xln.common.redis.RedisHistoricalPersistenceContainerTest",
+      "source": "src/integrationTest/java/xln/common/redis/RedisHistoricalPersistenceContainerTest.java",
+      "methods": [
+        "owningObjectTemplatesReadHistoricalJsonValuesAndHashes",
+        "serviceCreatedTemplatesReadHistoricalTypedAndCustomJson",
+        "owningAnyTemplatesReadHistoricalProtobufBinaryValuesAndHashes",
+        "owningJsonTemplatesUpdateHistoricalValuesAndHashesWithStableEncodingAndTtl",
+        "serviceCreatedTemplatesUpdateHistoricalCustomMetadataAndPreserveExpiry"
+      ]
+    },
+    {
+      "className": "xln.common.redis.RedisServiceContainerTest",
+      "source": "src/integrationTest/java/xln/common/redis/RedisServiceContainerTest.java",
+      "methods": [
+        "owningStringTemplatesShareValuesHashesAndDeleteState",
+        "owningJsonTemplatesPreserveValuesHashesAndUpdates",
+        "owningAnyTemplatesRoundTripPackedValuesAndHashEntries",
+        "configuredScriptsReturnDeterministicSetAndHashResults",
+        "rateLimiterScriptsPreserveCountsExpiryAndLimits",
+        "redissonSemaphoreAcquiresRejectsAndReleasesPrivatePermit"
+      ]
+    },
+    {
+      "className": "xln.common.redis.RedisCacheContainerTest",
+      "source": "src/integrationTest/java/xln/common/redis/RedisCacheContainerTest.java",
+      "methods": [
+        "configuredReactiveCachePreservesNullMarkersAndEffectiveTtl",
+        "configuredReactiveCachePutIfAbsentRetainsFirstValue",
+        "reactiveCacheAspectLoadsOnceAndReloadsAfterExpiry",
+        "caffeineAnnotationsLoadOnceExposeNativeMapAndBoundSize",
+        "synchronousCacheAndPrefixEvictionRemainExplicitBaselineLimitations"
+      ]
+    },
+    {
+      "className": "xln.common.redis.RedisCacheInvalidationContainerTest",
+      "source": "src/integrationTest/java/xln/common/redis/RedisCacheInvalidationContainerTest.java",
+      "methods": [
+        "cacheEventsInvalidateOnlySelectedCaffeineKeyAfterReadiness",
+        "cacheEventsClearOnlyNamedCaffeineCacheAfterReadiness",
+        "cacheEventsClearSelectedCaffeineManagerAfterReadiness"
+      ]
+    },
+    {
+      "className": "xln.common.etcd.EtcdServiceContainerTest",
+      "source": "src/integrationTest/kotlin/xln/common/etcd/EtcdServiceContainerTest.kt",
+      "methods": [
+        "owningKvManagerPreservesCrudCasBinaryMessagesAndCounterConvention",
+        "owningWatchDeliversCreatedPutDeleteAndStopsSelectedWatch",
+        "safeWatchReinitializesSnapshotAndResumesAfterPrivateEtcdRestart"
+      ]
+    },
+    {
+      "className": "xln.common.grpc.GrpcReflectionLocalTest",
+      "source": "src/integrationTest/kotlin/xln/common/grpc/GrpcReflectionLocalTest.kt",
+      "methods": [
+        "owningReflectionDiscoversLocalUnaryServiceAndReturnsExactJson",
+        "owningReflectedUnaryCallPreservesApplicationStatusAndContextDeadline",
+        "cancellingReflectedUnaryPublisherCancelsOnlyItsServerCall"
+      ]
+    },
+    {
+      "className": "xln.common.etcd.ConfigStoreContainerTest",
+      "source": "src/integrationTest/kotlin/xln/common/etcd/ConfigStoreContainerTest.kt",
+      "methods": [
+        "owningConfigStoreInitializesUpdatesDeletesAndReRegistersAfterReconnect"
+      ]
+    },
+    {
+      "className": "xln.common.etcd.DTaskServiceContainerTest",
+      "source": "src/integrationTest/kotlin/xln/common/etcd/DTaskServiceContainerTest.kt",
+      "methods": [
+        "owningTaskAllocationAndProgressPreserveStoredProtobufAcrossUpdates",
+        "owningScheduledTaskCancellationRemovesOnlyVersionedOwnedState",
+        "controlledHandlerProcessesAndEndsOnlyItsOwnedScheduledTasks"
+      ]
+    },
+    {
+      "className": "xln.common.mongo.MongoBetaVersionContainerTest",
+      "source": "src/integrationTest/java/xln/common/mongo/MongoBetaVersionContainerTest.java",
+      "methods": [
+        "mongo421ReadsHistoricalProtobufAndAnyDocumentsWithoutCandidateWrites",
+        "mongo421SupportsOwningCrudQueriesIndexesProtobufAndClientCleanup"
+      ]
+    },
+    {
+      "className": "xln.common.r2dbc.R2dbcMysqlBetaTransactionContainerTest",
+      "source": "src/integrationTest/java/xln/common/r2dbc/R2dbcMysqlBetaTransactionContainerTest.java",
+      "methods": [
+        "mysql8028OwnsUrlBindingsRowsCommitRollbackCancellationAndCleanup"
+      ]
+    },
+    {
+      "className": "xln.common.r2dbc.R2dbcMysqlBetaTlsContainerTest",
+      "source": "src/integrationTest/java/xln/common/r2dbc/R2dbcMysqlBetaTlsContainerTest.java",
+      "methods": [
+        "requireEncryptsSelectAgainstLocallyTrustedServer",
+        "verifyCaEncryptsSelectWithLocalCa",
+        "verifyFullEncryptsSelectForCertificateSubjectAlternativeName",
+        "verifyCaRejectsWrongTrustCa",
+        "verifyFullRejectsWrongHostname",
+        "preferAllowsPlainConnectionWhenTlsIsDisabled",
+        "requireRejectsPlainConnectionWhenTlsIsDisabled",
+        "defaultDisabledSslRejectsColdCachingSha2Authentication"
+      ]
+    },
+    {
+      "className": "xln.common.kafka.Kafka211CompatibilityContainerTest",
+      "source": "src/integrationTest/java/xln/common/kafka/Kafka211CompatibilityContainerTest.java",
+      "methods": [
+        "retryOncePreservesPartitionOrderAndNeverCommitsAcrossTheFailedRecord",
+        "unacknowledgedRecordIsRedeliveredAndExplicitCommitIsBrokerVisible",
+        "sameSubscriptionSurvivesBrokerRebalanceAndFencesRevokedOffsets",
+        "laterCommitRemainsPendingUntilEarlierAcknowledgementThenConfirmsAtBroker"
+      ]
+    },
+    {
+      "className": "xln.common.redis.RedisBetaClusterContainerTest",
+      "source": "src/integrationTest/java/xln/common/redis/RedisBetaClusterContainerTest.java",
+      "methods": [
+        "owningSerializersReadHistoricalBytesAndWriteAcrossAllMasters",
+        "owningLettuceFollowsAskMovedRefreshesTopologyAndReconnects",
+        "owningReactiveCacheLoadsOnceAndPreservesNullMarkersAndTtl",
+        "owningClusterPublisherInvalidatesSelectedCaffeineKey",
+        "owningRedissonSemaphoreAndLockReleaseAndShutdownIndependently"
+      ]
+    },
+    {
+      "className": "xln.common.etcd.Etcd343CompatibilityContainerTest",
+      "source": "src/integrationTest/kotlin/xln/common/etcd/Etcd343CompatibilityContainerTest.kt",
+      "methods": [
+        "owningKvManagerPreservesBinaryCrudCasAndProtobufOnEtcd343",
+        "compactedWatchReportsCancellationAndSafeWatchResumesAfterSameContainerRestart",
+        "owningLeaseManagerKeepsAliveExpiresAndObservesRevocationOnEtcd343"
+      ]
+    },
+    {
+      "className": "xln.common.redis.RedisBetaFailoverContainerTest",
+      "source": "src/integrationTest/java/xln/common/redis/RedisBetaFailoverContainerTest.java",
+      "methods": [
+        "owningReplicaReadsPreserveHistoricalValuesAndTtl",
+        "owningClientsRecoverAfterObservedReplicaPromotion"
+      ]
+    },
+    {
+      "className": "xln.common.kafka.Kafka211FailoverContainerTest",
+      "source": "src/integrationTest/java/xln/common/kafka/Kafka211FailoverContainerTest.java",
+      "methods": [
+        "sameProducerAndConsumerRecoverAfterPartitionLeaderLoss",
+        "sameSubscriptionRecoversAfterGroupCoordinatorLossWithoutSkippingUnacknowledgedRecord"
+      ]
+    },
+    {
+      "className": "xln.common.etcd.Etcd343ClusterContainerTest",
+      "source": "src/integrationTest/kotlin/xln/common/etcd/Etcd343ClusterContainerTest.kt",
+      "methods": [
+        "sameOwningClientRecoversAfterContactedEndpointLoss",
+        "owningWatchAndLeaseSurviveLeaderLossWithQuorum"
+      ]
+    },
+    {
+      "className": "xln.common.kafka.KafkaCompressionContainerTest",
+      "source": "src/integrationTest/java/xln/common/kafka/KafkaCompressionContainerTest.java",
+      "methods": [
+        "lz4RoundTripsCompressedRecords",
+        "snappyRoundTripsCompressedRecords",
+        "zstdRoundTripsCompressedRecords"
+      ]
+    }
+  ],
+  "legacyDispositionComplete": true
+}

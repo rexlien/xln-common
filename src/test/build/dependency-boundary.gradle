@@ -1,0 +1,230 @@
+import groovy.json.JsonOutput
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.result.UnresolvedDependencyResult
+import java.util.zip.ZipFile
+
+// Opt-in verification: graph checks never compile production or execute tests.
+gradle.projectsEvaluated {
+    def project = gradle.rootProject
+    def forbidden = { String group, String name ->
+        (group == 'org.springframework.boot' && name == 'spring-boot-gradle-plugin') ||
+                (group == 'com.google.protobuf' && name == 'protobuf-gradle-plugin') ||
+                group?.startsWith('org.gradle') || group in ['org.codehaus.groovy', 'org.apache.groovy']
+    }
+    def managedFamily = { String group ->
+        group?.startsWith('org.springframework') || group?.startsWith('com.fasterxml.jackson') ||
+                group?.startsWith('tools.jackson') || group?.startsWith('io.projectreactor') ||
+                group?.startsWith('io.netty') || group?.startsWith('io.micrometer') ||
+                group in ['io.grpc', 'io.asyncer', 'com.google.protobuf', 'org.apache.kafka', 'org.mongodb',
+                          'io.lettuce', 'org.testcontainers', 'org.slf4j', 'org.yaml',
+                          'com.google.code.gson', 'com.github.ben-manes.caffeine',
+                          'org.quartz-scheduler', 'commons-codec', 'org.projectlombok',
+                          'org.jetbrains.kotlin', 'org.jetbrains.kotlinx']
+    }
+    def runtimeScopes = ['runtimeClasspath', 'testRuntimeClasspath', 'integrationTestRuntimeClasspath']
+    def applicationScopes = ['compileClasspath', 'compileProtoPath', 'testCompileClasspath',
+                             'integrationTestCompileClasspath'] + runtimeScopes
+    def loaderScope = 'r2dbcExecutableLoader'
+    // Independent acceptance values, rather than copying the policy's declared versions.
+    def codecVersions = ['at.yawk.lz4:lz4-java': '1.11.4',
+                         'com.github.luben:zstd-jni': '1.5.7-14',
+                         'org.xerial.snappy:snappy-java': '1.1.10.10']
+    def lowerSeverityVersions = ['ch.qos.logback:logback-classic': '1.6.6',
+                                 'ch.qos.logback:logback-core': '1.6.6',
+                                 'net.minidev:json-smart': '2.6.1',
+                                 'net.minidev:accessors-smart': '2.6.1',
+                                 'org.ow2.asm:asm': '9.11.1',
+                                 'org.ow2.asm:asm-analysis': '9.11.1',
+                                 'org.ow2.asm:asm-commons': '9.11.1',
+                                 'org.ow2.asm:asm-tree': '9.11.1',
+                                 'org.ow2.asm:asm-util': '9.11.1']
+    def securityVersion = { String group, String name ->
+        if (group == 'com.fasterxml.jackson.core' && name == 'jackson-annotations') return '2.21'
+        if (group == 'com.fasterxml.jackson' || group?.startsWith('com.fasterxml.jackson.')) return '2.21.8'
+        if (group == 'tools.jackson' || group?.startsWith('tools.jackson.')) return '3.1.8'
+        (codecVersions + lowerSeverityVersions)["${group}:${name}".toString()]
+    }
+    def requiredJackson = ['com.fasterxml.jackson.core:jackson-annotations',
+                           'com.fasterxml.jackson.core:jackson-core', 'com.fasterxml.jackson.core:jackson-databind',
+                           'com.fasterxml.jackson.module:jackson-module-kotlin',
+                           'tools.jackson.core:jackson-core', 'tools.jackson.core:jackson-databind',
+                           'tools.jackson.module:jackson-module-kotlin',
+                           'tools.jackson.module:jackson-module-scala_2.13']
+    def buildBootTools = ['spring-boot-gradle-plugin', 'org.springframework.boot.gradle.plugin',
+                          'spring-boot-buildpack-platform', 'spring-boot-loader-tools'] as Set
+    def scalaVersion = '2.13.18'
+    def sparkVersion = '4.2.1'
+    def sparkModules = ['spark-core_2.13', 'spark-sql_2.13', 'spark-kubernetes_2.13'] as Set
+    def scalaSparkMismatch = { String group, String name, String version ->
+        def binarySuffix = name =~ /_(2\.\d+|3)$/
+        if (binarySuffix.find() && binarySuffix.group(1) != '2.13') return "incompatible Scala binary module ${group}:${name}"
+        if (group == 'org.scala-lang' && name in ['scala-library', 'scala-reflect', 'scala-compiler'] && version != scalaVersion) {
+            return "Scala runtime/reflection/compiler must be ${scalaVersion}: ${group}:${name}:${version}"
+        }
+        if (group == 'org.apache.spark' && (version != sparkVersion || !name.endsWith('_2.13'))) {
+            return "unmodified upstream Spark ${sparkVersion} _2.13 required: ${group}:${name}:${version}"
+        }
+        null
+    }
+    def declarationCheck = project.tasks.register('verifyDependencyDeclarations') {
+        group = 'verification'
+        description = 'Check platform ownership and build/runtime source separation without resolving dependencies.'
+        doLast {
+            def mismatches = [] as Set
+            (applicationScopes + loaderScope).each { scope ->
+                project.configurations.getByName(scope).allDependencies.each { dep ->
+                    def module = "${dep.group}:${dep.name}"
+                    if (scope in runtimeScopes && forbidden(dep.group, dep.name)) mismatches.add("${scope}: build implementation dependency ${module}")
+                    if (scope in applicationScopes && dep.group == 'org.springframework.boot' && dep.name == 'spring-boot-loader') {
+                        mismatches.add("${scope}: executable loader must remain fixture-only")
+                    }
+                    def scalaSpark = scalaSparkMismatch(dep.group, dep.name, dep.version)
+                    if (scalaSpark) mismatches.add("${scope}: ${scalaSpark}")
+                    if (scope in runtimeScopes && dep.group == 'org.apache.spark') mismatches.add("${scope}: Spark must remain compile-only: ${module}")
+                    if (dep.version && (managedFamily(dep.group) || securityVersion(dep.group, dep.name))) {
+                        mismatches.add("${scope}: independently pinned managed dependency ${module}:${dep.version}; security exceptions belong only to shared policy")
+                    }
+                    if (dep.group == 'io.projectreactor.kafka') mismatches.add("${scope}: discontinued Reactor Kafka must migrate at checkpoint 3.2")
+                    if (dep.group == 'com.github.jasync-sql') mismatches.add("${scope}: replaced jasync driver must be absent")
+                    if (dep.group == 'org.springdoc' && !dep.name.startsWith('springdoc-openapi-starter-')) {
+                        mismatches.add("${scope}: obsolete springdoc module ${module}")
+                    }
+                }
+            }
+            def loader = project.configurations.getByName(loaderScope)
+            if (loader.canBeConsumed || !loader.canBeResolved || !loader.extendsFrom.empty ||
+                    loader.dependencies.size() != 1 || loader.dependencies.any {
+                        it.group != 'org.springframework.boot' || it.name != 'spring-boot-loader' || it.version
+                    }) {
+                mismatches.add("${loaderScope}: expected an isolated, versionless Boot-managed fixture loader")
+            }
+            if (project.plugins.hasPlugin('org.springframework.boot')) mismatches.add('Library must not apply the Boot application plugin')
+            def managed = project.dependencyManagement.managedVersions
+            (requiredJackson + codecVersions.keySet() + lowerSeverityVersions.keySet()).each { module ->
+                def coordinates = module.split(':')
+                def expected = securityVersion(coordinates[0], coordinates[1])
+                if (managed[module] != expected) mismatches.add("Shared security management: ${module} must be ${expected}, actual ${managed[module]}")
+            }
+            if (managed['org.apache.kafka:kafka-clients'] != '4.2.2') {
+                mismatches.add('Kafka client must remain at canonical Boot 4.1.2 version 4.2.2')
+            }
+            if (managed['org.springframework.boot:spring-boot-starter-test'] != '4.1.2' ||
+                    managed['jakarta.validation:jakarta.validation-api'] != '3.1.1') {
+                mismatches.add('Retain Boot starter-test 4.1.2 and stable Jakarta Validation API 3.1.1; no prerelease workaround')
+            }
+            def declaredSpark = project.configurations.getByName('compileOnly').dependencies.findAll { it.group == 'org.apache.spark' }
+            if (declaredSpark.collect { it.name }.toSet() != sparkModules || declaredSpark.size() != sparkModules.size()) {
+                mismatches.add('compileOnly: expected exactly upstream Spark core/sql/kubernetes _2.13 declarations')
+            }
+            project.sourceSets.main.allSource.srcDirs.each { dir ->
+                if (dir.toPath().startsWith(project.file('buildSrc').toPath())) {
+                    mismatches.add('main source includes buildSrc implementation: ' + project.relativePath(dir))
+                }
+            }
+            if (project.plugins.hasPlugin('groovy')) mismatches.add('Production Groovy plugin includes build-only compilation capability')
+            def jar = project.tasks.named('jar').get()
+            if (!jar.enabled || jar.archiveClassifier.get() != '') mismatches.add('Plain unclassified library JAR is required')
+            if (!mismatches.empty) throw new GradleException('Dependency/build-runtime boundary mismatches:\n - ' + mismatches.sort().join('\n - '))
+            logger.lifecycle("Verified Scala ${scalaVersion}/_2.13 and upstream Spark ${sparkVersion} compile-only declarations, versionless managed dependencies with central security management and build/runtime source separation; no graph resolution or archive inspection.")
+        }
+    }
+    def resolvedCheck = project.tasks.register('verifyResolvedDependencyBoundary') {
+        group = 'verification'
+        dependsOn declarationCheck
+        description = 'Resolve all nine graphs and verify platform/security versions, Scala/Spark and LZ4 coherence.'
+        doLast {
+            def managed = project.dependencyManagement.managedVersions
+            def inventory = [:]
+            def scopes = applicationScopes.collectEntries { [(it): project.configurations.getByName(it)] }
+            scopes.buildClasspath = project.buildscript.configurations.getByName('classpath')
+            scopes[loaderScope] = project.configurations.getByName(loaderScope)
+            scopes.each { scope, configuration ->
+                logger.lifecycle("Resolving dependency inventory: ${scope}")
+                def result = configuration.incoming.resolutionResult
+                def unresolved = result.allDependencies.findAll { it instanceof UnresolvedDependencyResult }
+                if (!unresolved.empty) throw new GradleException("${scope}: unresolved dependencies: " + unresolved.collect { it.requested.displayName }.unique().sort().join(', '))
+                def components = result.allComponents.findAll { it.id instanceof ModuleComponentIdentifier }.collect { component ->
+                    def id = component.id
+                    def module = "${id.group}:${id.module}"
+                    def security = securityVersion(id.group, id.module)
+                    if (security && id.version != security) {
+                        throw new GradleException("${scope}: ${module}:${id.version} differs from approved central security version ${security}")
+                    }
+                    def scalaSpark = scalaSparkMismatch(id.group, id.module, id.version)
+                    if (scalaSpark) throw new GradleException("${scope}: ${scalaSpark}")
+                    if (scope in runtimeScopes && forbidden(id.group, id.module)) throw new GradleException("${scope}: build implementation leaked: ${module}")
+                    if (scope in applicationScopes && id.group == 'org.springframework.boot' && id.module == 'spring-boot-loader') {
+                        throw new GradleException("${scope}: executable loader must remain fixture-only")
+                    }
+                    if (scope == 'buildClasspath' && id.module in buildBootTools) {
+                        throw new GradleException("${scope}: unnecessary Boot application tooling remains: ${module}")
+                    }
+                    if (scope in runtimeScopes && id.group == 'org.apache.spark') throw new GradleException("${scope}: Spark must remain compile-only: ${module}")
+                    if (scope != 'buildClasspath') {
+                        if (id.group == 'io.projectreactor.kafka') throw new GradleException("${scope}: unsupported Reactor Kafka remains")
+                        if (id.group == 'com.github.jasync-sql') throw new GradleException("${scope}: replaced jasync driver remains")
+                        if (managed[module] && id.version != managed[module]) throw new GradleException("${scope}: ${module}:${id.version} differs from owning platform/security management ${managed[module]}")
+                    }
+                    "${module}:${id.version}".toString()
+                }.unique().sort()
+                if (scope in applicationScopes) {
+                    def required = requiredJackson.collect { module ->
+                        def coordinates = module.split(':')
+                        "${module}:${securityVersion(coordinates[0], coordinates[1])}".toString()
+                    } + ['org.apache.kafka:kafka-clients:4.2.2',
+                         'ch.qos.logback:logback-classic:1.6.6', 'ch.qos.logback:logback-core:1.6.6',
+                         'jakarta.validation:jakarta.validation-api:3.1.1']
+                    if (scope.startsWith('test') || scope.startsWith('integrationTest')) {
+                        required += ['org.springframework.boot:spring-boot-starter-test:4.1.2',
+                                     'net.minidev:json-smart:2.6.1', 'net.minidev:accessors-smart:2.6.1',
+                                     'org.ow2.asm:asm:9.11.1']
+                    }
+                    if (scope in runtimeScopes || scope in ['compileClasspath', 'compileProtoPath']) {
+                        required += codecVersions.collect { module, version -> "${module}:${version}".toString() }
+                    }
+                    def missing = required.findAll { !components.contains(it) }
+                    if (!missing.empty) throw new GradleException("${scope}: missing required resolved security/platform components: ${missing}")
+                }
+                if (scope == loaderScope && components != ["org.springframework.boot:spring-boot-loader:${managed['org.springframework.boot:spring-boot-loader']}".toString()]) {
+                    throw new GradleException("${scope}: expected only the owning Boot loader, actual ${components}")
+                }
+                def lz4 = result.allComponents.findAll { component ->
+                    component.id instanceof ModuleComponentIdentifier && component.id.module == 'lz4-java' &&
+                            component.id.group in ['org.lz4', 'at.yawk.lz4', 'net.jpountz.lz4']
+                }.collect { it.id.displayName }.unique().sort()
+                if (lz4.size() > 1) throw new GradleException("${scope}: competing LZ4 providers: ${lz4.join(', ')}")
+                def edges = result.allDependencies.collect { "${it.from.id.displayName} -> ${it.requested.displayName} -> ${it.selected.id.displayName}" }.unique().sort()
+                inventory[scope] = [components: components, edges: edges]
+                logger.lifecycle("${scope}: ${components.size()} modules, ${edges.size()} resolved edges")
+                logger.lifecycle("${scope}: Scala/Spark=" + components.findAll { it.startsWith('org.scala-lang:scala-') || it.startsWith('org.apache.spark:') }.join(', ') + "; LZ4=${lz4}")
+            }
+            def output = project.file(project.findProperty('dependencyInventoryOutput') ?: 'src/test/build/dependency-inventory.json')
+            output.parentFile.mkdirs()
+            output.text = JsonOutput.prettyPrint(JsonOutput.toJson(inventory)) + '\n'
+            logger.lifecycle('Wrote sorted dependency inventory: ' + project.relativePath(output))
+            logger.lifecycle('Graph resolution only; compilation, behavior, archive contents and security acceptance remain unverified.')
+        }
+    }
+    project.tasks.register('verifyLibraryArchive') {
+        group = 'verification'
+        description = 'Build and inspect the real plain library JAR; run only after production compilation is restored.'
+        dependsOn resolvedCheck, project.tasks.named('jar')
+        doLast {
+            def archive = project.tasks.named('jar').get().archiveFile.get().asFile
+            if (!archive.isFile() || archive.length() == 0) throw new GradleException('Real library archive is missing or empty')
+            new ZipFile(archive).withCloseable { zip ->
+                def names = zip.entries().collect { it.name }
+                if (!names.any { it.startsWith('xln/common/') && it.endsWith('.class') }) {
+                    throw new GradleException('Archive contains no production xln/common classes')
+                }
+                def leaked = names.findAll { it.startsWith('xln/gradle/') || it.startsWith('org/gradle/') ||
+                        it.startsWith('org/springframework/boot/gradle/') || it.startsWith('com/google/protobuf/gradle/') ||
+                        it.startsWith('org/springframework/boot/loader/') ||
+                        it.startsWith('BOOT-INF/') || it.startsWith('WEB-INF/') || it.startsWith('groovy/') ||
+                        it.startsWith('org/codehaus/groovy/') || it.startsWith('org/apache/groovy/') }
+                if (!leaked.empty) throw new GradleException('Plain JAR includes build implementation or executable packaging entries: ' + leaked.sort().join(', '))
+                logger.lifecycle("Verified actual plain JAR (${names.size()} entries), with production classes and no build implementation entries.")
+            }
+        }
+    }
+}

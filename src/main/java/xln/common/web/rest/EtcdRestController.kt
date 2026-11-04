@@ -3,7 +3,7 @@ package xln.common.web.rest
 import com.google.protobuf.Message
 import kotlinx.coroutines.reactive.awaitFirstOrNull
 import kotlinx.coroutines.reactive.awaitSingle
-import mu.KotlinLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -65,15 +65,15 @@ abstract class EtcdRestController<T: Message>(protected val etcd: EtcdClient, pr
         }
     }
 
-    protected suspend fun putOne(id: String, body: String, beforeSave: suspend (oldObj:T?, obj: T) -> Unit = { _: T?, _: T -> }): ResponseEntity<Any?> {
+    protected suspend fun putOne(id: String, body: String, beforeSave: suspend (oldObj:T?, obj: T) -> Unit = { _: T?, _: T -> }): ResponseEntity<Any> {
 
         val objectMapper =  protobufService!!.createObjectMapper()
         var document: EtcdDocument<T>?
         try {
             document = objectMapper.readValue(body, EtcdDocument<T>().javaClass)//readObject(body, objectMapper)
         } catch (ex: Exception) {
-            log.error("jackson read failed", ex)
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null)
+            log.error(ex) { "jackson read failed" }
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body<Any>(null)
         }
 
         if (document != null) {
@@ -92,28 +92,28 @@ abstract class EtcdRestController<T: Message>(protected val etcd: EtcdClient, pr
                 //collectionChanged(oldObj, obj)
 
             } catch (ex: RuntimeException) {
-                log.error("data modify failed", ex)
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null)
+                log.error(ex) { "data modify failed" }
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body<Any>(null)
             }
 
         }
-        return ResponseEntity.ok(document)
+        return ResponseEntity.ok<Any>(document)
 
 
     }
 
-    protected suspend fun deleteOne(id: String): ResponseEntity<kotlin.Any?> {
+    protected suspend fun deleteOne(id: String): ResponseEntity<kotlin.Any> {
 
         val document = etcd.kvManager.getMessage(id, entityClazz).awaitFirstOrNull()
         if(document == null) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null)
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body<Any>(null)
         }
         val response = etcd.kvManager.delete(id).awaitFirstOrNull()
         if (response == null || response.deleted == 0L) {
-            log.error("delete failed: $id")
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null)
+            log.error { "delete failed: $id" }
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body<Any>(null)
         }
-        return ResponseEntity.ok().body(document)
+        return ResponseEntity.ok().body<Any>(document)
 
     }
 

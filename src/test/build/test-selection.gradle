@@ -1,0 +1,50 @@
+import java.util.regex.Pattern
+
+// Use the same explicit selection for Gradle's public TestFilter and the identity guard.
+ext.selectedTestIdentities = { entries, String selection ->
+    def selectors = selection == null ? [] : selection.split(',', -1).collect { it.trim() }
+    if (selection != null && selectors.any { !it || !(it ==~ /[A-Za-z0-9_.$*]+/) }) {
+        throw new GradleException('Test selections must be comma-separated fully qualified class/method patterns using only * wildcards.')
+    }
+    def matches = { String selector, String value ->
+        value ==~ selector.split('\\*', -1).collect { Pattern.quote(it) }.join('.*')
+    }
+    def identities = entries.collectMany { entry ->
+        entry.methods.findAll { method ->
+            !selectors || selectors.any { matches(it, entry.className) || matches(it, "${entry.className}.${method}".toString()) }
+        }.collect { "${entry.className}#${it}".toString() }
+    }.toSet()
+    if (identities.empty) {
+        throw new GradleException("Test selection matches no manifest identities: ${selection}")
+    }
+    [patterns: selectors, identities: identities]
+}
+
+tasks.register('verifyFocusedTestSelection') {
+    group = 'verification'
+    description = 'Check focused/full manifest selection without compiling production or executing tests.'
+    doLast {
+        def entries = [
+                [className: 'xln.common.first.FirstTest', methods: ['one', 'two']],
+                [className: 'xln.common.second.SecondTest', methods: ['one']]]
+        assert selectedTestIdentities(entries, null).identities.size() == 3
+        assert selectedTestIdentities(entries, 'xln.common.first.FirstTest').identities ==
+                ['xln.common.first.FirstTest#one', 'xln.common.first.FirstTest#two'].toSet()
+        assert selectedTestIdentities(entries, 'xln.common.*.FirstTest.t*').identities ==
+                ['xln.common.first.FirstTest#two'].toSet()
+        assert selectedTestIdentities(entries, 'xln.common.*.one').identities ==
+                ['xln.common.first.FirstTest#one', 'xln.common.second.SecondTest#one'].toSet()
+        assert selectedTestIdentities(entries, 'xln.common.first.FirstTest.two,xln.common.second.*').identities ==
+                ['xln.common.first.FirstTest#two', 'xln.common.second.SecondTest#one'].toSet()
+        ['xln.absent.*', '', 'xln.common.?.FirstTest'].each { selector ->
+            boolean rejected = false
+            try {
+                selectedTestIdentities(entries, selector)
+            } catch (GradleException expected) {
+                rejected = true
+            }
+            assert rejected: "Invalid/absent selection was accepted: ${selector}"
+        }
+        logger.lifecycle('Manifest selection verified: full, exact class/method, wildcard, union, absent and invalid selectors.')
+    }
+}

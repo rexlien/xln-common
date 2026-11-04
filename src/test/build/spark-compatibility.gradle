@@ -1,0 +1,86 @@
+import org.gradle.api.tasks.scala.ScalaCompile
+
+// Opt-in downstream consumer verification. Spark remains absent from library runtime configurations.
+gradle.projectsEvaluated {
+    def project = gradle.rootProject
+    if (!project.plugins.hasPlugin('scala')) {
+        return
+    }
+    def mainScala = project.tasks.named('compileScala', ScalaCompile)
+    def sparkRuntime = project.configurations.create('sparkPublicApiRuntime') {
+        canBeConsumed = false
+        canBeResolved = true
+        attributes {
+            attribute(Usage.USAGE_ATTRIBUTE, project.objects.named(Usage, Usage.JAVA_RUNTIME))
+            attribute(Category.CATEGORY_ATTRIBUTE, project.objects.named(Category, Category.LIBRARY))
+            attribute(LibraryElements.LIBRARY_ELEMENTS_ATTRIBUTE, project.objects.named(LibraryElements, LibraryElements.JAR))
+        }
+    }
+    // A provided Spark API host, independent of the application's Boot logging starter.
+    project.libs.sparkSet.each { project.dependencies.add(sparkRuntime.name, it) }
+    ['org.springframework:spring-context', 'org.springframework.boot:spring-boot-autoconfigure'].each {
+        project.dependencies.add(sparkRuntime.name, it)
+    }
+    def verifyRuntime = project.tasks.register('verifySparkPublicApiRuntime') {
+        group = 'verification'
+        doLast {
+            def modules = sparkRuntime.incoming.resolutionResult.allComponents.collect { it.moduleVersion }.findAll { it != null }
+            ['scala-library', 'scala-reflect'].each { module ->
+                def selected = modules.findAll { it.group == 'org.scala-lang' && it.name == module }
+                if (selected.size() != 1 || selected[0].version != '2.13.18') {
+                    throw new GradleException("Spark host Scala version mismatch for ${module}: ${selected}")
+                }
+            }
+            def providers = modules.findAll { it.name in ['log4j-slf4j2-impl', 'logback-classic', 'slf4j-simple', 'slf4j-jdk14', 'slf4j-reload4j'] }
+            if (providers.size() != 1 || providers[0].name != 'log4j-slf4j2-impl'
+                    || modules.any { it.name == 'log4j-to-slf4j' || it.name.endsWith('_2.12') }) {
+                throw new GradleException("Invalid provided Spark API host logging/Scala graph: ${providers}")
+            }
+            modules.collect { "${it.group}:${it.name}:${it.version}" }.sort().each {
+                project.logger.lifecycle("Spark API host: ${it}")
+            }
+        }
+    }
+    def verifyCompiler = project.tasks.register('verifyScalaCompilerVersion') {
+        group = 'verification'
+        doLast {
+            def compilerFiles = mainScala.get().scalaClasspath.files.collect { it.name }
+            ['scala-compiler', 'scala-library', 'scala-reflect'].each { module ->
+                def selected = compilerFiles.findAll { it.startsWith("${module}-") }
+                if (selected != ["${module}-2.13.18.jar"]) {
+                    throw new GradleException("Actual Scala compiler classpath mismatch for ${module}: ${selected}")
+                }
+            }
+            project.logger.lifecycle('Actual compileScala compiler/library/reflect classpath verified: 2.13.18.')
+        }
+    }
+    mainScala.configure { dependsOn verifyCompiler }
+    def compileConsumer = project.tasks.register('compileSparkPublicApiConsumer', ScalaCompile) {
+        dependsOn project.tasks.named('classes'), verifyCompiler
+        source project.file('src/test/fixtures/xln/main/SparkPublicApiCompatibility.scala')
+        classpath = project.files(project.sourceSets.main.output, project.configurations.compileClasspath)
+        scalaClasspath = mainScala.get().scalaClasspath
+        destinationDirectory.set(project.layout.buildDirectory.dir('classes/scala/sparkPublicApiConsumer'))
+        scalaCompileOptions.incrementalOptions.analysisFile.set(
+                project.layout.buildDirectory.file('tmp/scala/compilerAnalysis/sparkPublicApiConsumer.analysis'))
+        scalaCompileOptions.incrementalOptions.classfileBackupDir.set(
+                project.layout.buildDirectory.file('tmp/scala/classfileBackup/sparkPublicApiConsumer.bak'))
+        sourceCompatibility = '17'
+        targetCompatibility = '17'
+    }
+    project.tasks.register('verifySparkPublicApiCompatibility', JavaExec) {
+        group = 'verification'
+        description = 'Compile and link a Scala 2.13 SparkConfig/SparkRunner consumer without starting Spark.'
+        dependsOn compileConsumer, verifyRuntime
+        javaLauncher.set(project.javaToolchains.launcherFor {
+            languageVersion.set(JavaLanguageVersion.of(17))
+        })
+        classpath = project.files(compileConsumer.flatMap { it.destinationDirectory },
+                project.sourceSets.main.output, sparkRuntime)
+        mainClass.set('xln.main.SparkPublicApiCompatibility')
+        enableAssertions = true
+        doLast {
+            project.logger.lifecycle('Scala 2.13.18 consumer compiled and linked SparkConfig.build/SparkConf and SparkRunner.run; no Spark cluster or Spring application started.')
+        }
+    }
+}

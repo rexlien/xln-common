@@ -19,7 +19,7 @@ import xln.common.etcd.LeaseManager;
 import xln.common.etcd.WatchManager;
 import xln.common.grpc.MultiAddressNameResolver;
 
-import javax.annotation.PreDestroy;
+import jakarta.annotation.PreDestroy;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.HashMap;
@@ -99,11 +99,25 @@ public class EtcdClient {
     private void destroy() throws InterruptedException{
 
         log.info("etcd client destroying");
-        this.leaseManager.shutdown();
-        this.watchManager.shutdown();
-        this.managedChannel.shutdown().awaitTermination(3, TimeUnit.SECONDS);
-        log.info("etcd client managed channel shutdown");
-        this.scheduler.shutdown();
+        try {
+            this.leaseManager.shutdown();
+            this.watchManager.shutdown();
+        } finally {
+            try {
+                if (!this.managedChannel.shutdown().awaitTermination(3, TimeUnit.SECONDS)) {
+                    if (!this.managedChannel.shutdownNow().awaitTermination(3, TimeUnit.SECONDS)) {
+                        log.warn("etcd client managed channel did not terminate after forced shutdown");
+                    }
+                }
+                log.info("etcd client managed channel shutdown");
+            } catch (InterruptedException interrupted) {
+                this.managedChannel.shutdownNow();
+                Thread.currentThread().interrupt();
+                throw interrupted;
+            } finally {
+                this.scheduler.shutdownNow();
+            }
+        }
         log.info("etcd client destroyed");
     }
 

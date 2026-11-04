@@ -2,7 +2,6 @@ package xln.common.service;
 
 
 import com.mongodb.ConnectionString;
-import com.mongodb.MongoClientOptions;
 import com.mongodb.WriteConcern;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.mongodb.core.MongoTemplate;
@@ -13,6 +12,7 @@ import org.springframework.data.mongodb.core.convert.MappingMongoConverter;
 import org.springframework.data.mongodb.core.convert.MongoCustomConversions;
 import org.springframework.data.mongodb.core.mapping.MongoMappingContext;
 import org.springframework.stereotype.Service;
+import org.springframework.util.Assert;
 import xln.common.config.MongoConfig;
 import xln.common.config.MongoConfig.MongoServerConfig;
 import xln.common.converter.ApiReader;
@@ -20,8 +20,8 @@ import xln.common.converter.ProtobufAnyReader;
 import xln.common.converter.ProtobufWriter;
 import xln.common.grpc.ProtobufService;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.PreDestroy;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -60,12 +60,9 @@ public class MongoService {
 
             if(config.isNonReactive()) {
 
-                MongoClientOptions.Builder builder = new MongoClientOptions.Builder();
-                builder.connectTimeout(config.getConnectionTimeout());
-                builder.minConnectionsPerHost(config.getMinHostConnection());
-                if (config.getReplSetName() != null) {
-                    builder.requiredReplicaSetName(config.getReplSetName());
-                }
+                Assert.isTrue(config.getConnectionTimeout() >= 0, "connectTimeout must be >= 0");
+                Assert.isTrue(config.getMinHostConnection() >= 0, "minConnectionsPerHost must be >= 0");
+
                 StringBuilder strBuilder = new StringBuilder();
                 strBuilder.append(MONGO_SCHEME).append(config.getUser()).append(":").append(config.getPw()).
                         append("@").append(joinedEndPoint).append("/").append(config.getDatabase()).
@@ -73,7 +70,6 @@ public class MongoService {
 
                 String mongoURI = strBuilder.toString();
 
-                //MongoClientURI mongoClientURI = new MongoClientURI(mongoURI, builder);
                 mongoDBFactory = new SimpleMongoClientDatabaseFactory(mongoURI);
                 mongoTemplate = new MongoTemplate(mongoDBFactory);
 

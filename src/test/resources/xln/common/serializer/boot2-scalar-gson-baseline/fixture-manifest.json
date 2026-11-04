@@ -1,0 +1,138 @@
+{
+  "bridge-array.json": {
+    "bytes": 18,
+    "sha256": "c58693759b915fb2bbe0e62a1dc0266d371d4ef4508bf74a21c84e150a0873c7"
+  },
+  "bridge-boolean.json": {
+    "bytes": 14,
+    "sha256": "8c5aaab6e1efdec7f7f9f65cc0de77461c36a46e6b7c9ee7a35299dd6e8449ee"
+  },
+  "bridge-double.json": {
+    "bytes": 14,
+    "sha256": "77ae6e7716d3c051fbb21bd7557d8ba449709cf17c197f0ace15b2b33c56dae0"
+  },
+  "bridge-empty-array.json": {
+    "bytes": 12,
+    "sha256": "99bcfca61a865fe7ac5bb675250de956e8e0fb175d59adac80bb2fb177154a2c"
+  },
+  "bridge-empty-map.json": {
+    "bytes": 12,
+    "sha256": "e51f6892eadb3a0619f871ef3dce8a571925f23906737642cc1b1f208f06343b"
+  },
+  "bridge-empty-string.json": {
+    "bytes": 12,
+    "sha256": "cff59dd7cecf22f44150801f1a7ddb443f12f5fae632f1307c159bc5873fb90f"
+  },
+  "bridge-entry-array.json": {
+    "bytes": 21,
+    "sha256": "1c3d7b0e8f5152d50f6836b87832c4f8edc2a23416ee024c50ba943fa056cb43"
+  },
+  "bridge-integer.json": {
+    "bytes": 11,
+    "sha256": "9d709bba0358da8fdf5600bb3692fa32d0aa2a19a08152cf4307e0b4240e71ac"
+  },
+  "bridge-malformed-enclosing.json": {
+    "bytes": 9,
+    "sha256": "f87a452ffff823ec73ca2b9e92de475679a086a0f0ca3a7134a16a14b0112efc"
+  },
+  "bridge-nested.json": {
+    "bytes": 189,
+    "sha256": "11c7372b8a5fb7bac2211cf7f5e46a36998858a175f61ea993d7c9f50aa71e31"
+  },
+  "bridge-null.json": {
+    "bytes": 14,
+    "sha256": "1c197daef20de3f47eec5e2f735ec6669869d3180cc29f35be4788511e0af0f8"
+  },
+  "bridge-string-null.json": {
+    "bytes": 16,
+    "sha256": "acf0fe2f245c482b1163401565fa8555a20abedcc5ad01ccf9f1685ca0f29e07"
+  },
+  "bridge-string.json": {
+    "bytes": 45,
+    "sha256": "518fb33367093583dc0bcdcb1e4c0e025dbb1d8d4177a7d88b2b75658d3fb5a5"
+  },
+  "direct-malformed-array.json": {
+    "bytes": 3,
+    "sha256": "b2d3da6f524e2498194717d153a5621e2618d7643c1b23dbbcb2ebe52fa7933e"
+  },
+  "direct-malformed-object.json": {
+    "bytes": 10,
+    "sha256": "cbdf3b1f91ae32fe1ea292ac6cccf19222f97929f531523f0d15d885052c00c4"
+  },
+  "direct-null.json": {
+    "bytes": 4,
+    "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+  },
+  "old-reader-observations.json": {
+    "bytes": 12793,
+    "sha256": "f974b8f956d44607af99014407a4830e53a8d859c36d66b6a5cc3c2b9adea262"
+  },
+  "utils-bridge.json": {
+    "bytes": 38,
+    "sha256": "0d109aebf1afef9e7520d708645f07ebf066187d5885846bc61c46a3837e4a71"
+  },
+  "v1-custom-bridge.json": {
+    "bytes": 114,
+    "sha256": "3b6da3762327a6c85f4254c8a6e86fe5797b47128736e45726550f51dd88b8ca"
+  },
+  "v1-default-bridge.json": {
+    "bytes": 110,
+    "sha256": "138ec4b9991fbac7576bee18bdd2e60df1bb8b67b43706d97d6ff3ebd47135c4"
+  },
+  "v1-double.json": {
+    "bytes": 4,
+    "sha256": "004a9e0878ff83e6b91f50d50dad439d2065c6cbb0d20f1f328b2fd75e085d6a"
+  },
+  "v1-integer.json": {
+    "bytes": 1,
+    "sha256": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451"
+  },
+  "v1-large-long.json": {
+    "bytes": 10,
+    "sha256": "39f8d58187887b481fe709f7b323f2b876d9f522e9f7afef815c2089084a36d7"
+  },
+  "v1-primitive-null.json": {
+    "bytes": 113,
+    "sha256": "ad964171d63d853a1fd0ccbe70ad350cda67faddb08b8d31092bf9e5544d67b3"
+  },
+  "v1-sample.json": {
+    "bytes": 110,
+    "sha256": "c1e4ba7b70936cf6bf1c33cda43c5341fe286c71f358da6570b0da797c7f1d3d"
+  },
+  "v1-small-long.json": {
+    "bytes": 1,
+    "sha256": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451"
+  },
+  "v2-custom-bridge.json": {
+    "bytes": 114,
+    "sha256": "3b6da3762327a6c85f4254c8a6e86fe5797b47128736e45726550f51dd88b8ca"
+  },
+  "v2-default-bridge.json": {
+    "bytes": 38,
+    "sha256": "0d109aebf1afef9e7520d708645f07ebf066187d5885846bc61c46a3837e4a71"
+  },
+  "v2-double.json": {
+    "bytes": 4,
+    "sha256": "004a9e0878ff83e6b91f50d50dad439d2065c6cbb0d20f1f328b2fd75e085d6a"
+  },
+  "v2-integer.json": {
+    "bytes": 1,
+    "sha256": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451"
+  },
+  "v2-large-long.json": {
+    "bytes": 10,
+    "sha256": "39f8d58187887b481fe709f7b323f2b876d9f522e9f7afef815c2089084a36d7"
+  },
+  "v2-primitive-null.json": {
+    "bytes": 34,
+    "sha256": "a298718e24a848344289547ec1bd5c7e8ad77e916acb4831e93a4989d1219c25"
+  },
+  "v2-sample.json": {
+    "bytes": 31,
+    "sha256": "b100941d7c18de4de303b1de36eb88d53f6bb1ecf1973743eaf9b150e1331cc3"
+  },
+  "v2-small-long.json": {
+    "bytes": 1,
+    "sha256": "7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451"
+  }
+}

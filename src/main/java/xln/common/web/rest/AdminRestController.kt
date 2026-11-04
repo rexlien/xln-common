@@ -1,7 +1,6 @@
 package xln.common.web.rest
 
 import com.mongodb.BasicDBObject
-import com.mongodb.internal.operation.OrderBy
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.reactive.asFlow
 import kotlinx.coroutines.reactive.awaitFirstOrNull
@@ -57,10 +56,10 @@ abstract class AdminRestController<T : Any>(protected val repository: RestMongoR
         var sortObj : Bson
         if (order == "ASC") {
             //sortObj = Sort.by(Sort.Direction.ASC, sort)
-            sortObj = BasicDBObject("_id", OrderBy.ASC.intRepresentation)
+            sortObj = BasicDBObject("_id", 1)
         } else {
             //sortObj = Sort.by(Sort.Direction.DESC, sort)
-            sortObj = BasicDBObject("_id", OrderBy.DESC.intRepresentation)
+            sortObj = BasicDBObject("_id", -1)
         }
         //val pageableRequest = PageRequest.of(page, pageSize, sortObj)
         //val sortObj = """{"$sort":$sortValue}"""
@@ -80,11 +79,11 @@ abstract class AdminRestController<T : Any>(protected val repository: RestMongoR
                     s?.request(Long.MAX_VALUE)
                 }
 
-                override fun onNext(t: Document?) {
+                override fun onNext(t: Document) {
                     subscriber.tryEmitNext(t)
                 }
 
-                override fun onError(t: Throwable?) {
+                override fun onError(t: Throwable) {
                     subscriber.tryEmitError(t)
                 }
 
@@ -122,10 +121,10 @@ abstract class AdminRestController<T : Any>(protected val repository: RestMongoR
         var sortObj : Bson
         if (order == "ASC") {
             //sortObj = Sort.by(Sort.Direction.ASC, sort)
-            sortObj = BasicDBObject("_id", OrderBy.ASC.intRepresentation)
+            sortObj = BasicDBObject("_id", 1)
         } else {
             //sortObj = Sort.by(Sort.Direction.DESC, sort)
-            sortObj = BasicDBObject("_id", OrderBy.DESC.intRepresentation)
+            sortObj = BasicDBObject("_id", -1)
         }
         val objects: MutableList<T> = mutableListOf()
        
@@ -141,11 +140,11 @@ abstract class AdminRestController<T : Any>(protected val repository: RestMongoR
                     s?.request(Long.MAX_VALUE)
                 }
 
-                override fun onNext(t: Document?) {
+                override fun onNext(t: Document) {
                     subscriber.tryEmitNext(t)
                 }
 
-                override fun onError(t: Throwable?) {
+                override fun onError(t: Throwable) {
                     subscriber.tryEmitError(t)
                 }
 
@@ -189,7 +188,7 @@ abstract class AdminRestController<T : Any>(protected val repository: RestMongoR
         }
     }
 
-    protected suspend fun putOne(id: String, body: String, beforeSave: suspend (oldObj:T?, obj: T) -> Unit = { _: T?, _: T -> }): ResponseEntity<Any?> {
+    protected suspend fun putOne(id: String, body: String, beforeSave: suspend (oldObj:T?, obj: T) -> Unit = { _: T?, _: T -> }): ResponseEntity<Any> {
 
         val objectMapper =  protobufService!!.createObjectMapper()
         var obj: T?
@@ -197,7 +196,7 @@ abstract class AdminRestController<T : Any>(protected val repository: RestMongoR
             obj = objectMapper.readValue(body, entityClazz)//readObject(body, objectMapper)
         } catch (ex: Exception) {
             log.error("jackson read failed", ex)
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null)
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body<Any>(null)
         }
 
         if (obj != null) {
@@ -211,16 +210,16 @@ abstract class AdminRestController<T : Any>(protected val repository: RestMongoR
 
             } catch (ex: RuntimeException) {
                 log.error("data modify failed", ex)
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null)
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body<Any>(null)
             }
 
         }
-        return ResponseEntity.ok(obj)
+        return ResponseEntity.ok<Any>(obj)
 
 
     }
 
-    protected suspend fun deleteOne(id: String): ResponseEntity<Any?> {
+    protected suspend fun deleteOne(id: String): ResponseEntity<Any> {
 
 
         var obj = repository.findById(ObjectId(id)).awaitFirstOrNull()
@@ -231,15 +230,15 @@ abstract class AdminRestController<T : Any>(protected val repository: RestMongoR
 
             }catch (ex: RuntimeException) {
                 log.error("data delete failed", ex)
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null)
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body<Any>(null)
 
             }
         }
-        return ResponseEntity.ok().body(obj)
+        return ResponseEntity.ok().body<Any>(obj)
 
     }
 
-    protected suspend fun createOne(body: String, afterCreated: suspend (obj: T) -> Unit = {}): ResponseEntity<Any?> {
+    protected suspend fun createOne(body: String, afterCreated: suspend (obj: T) -> Unit = {}): ResponseEntity<Any> {
 
         val objectMapper =  protobufService!!.createObjectMapper()
         var obj: T? = null
@@ -258,11 +257,11 @@ abstract class AdminRestController<T : Any>(protected val repository: RestMongoR
 
             } catch (ex: RuntimeException) {
                 log.error("data modify failed", ex)
-                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null)
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body<Any>(null)
             }
 
         }
-        return ResponseEntity.ok().body(obj)
+        return ResponseEntity.ok().body<Any>(obj)
 
     }
 

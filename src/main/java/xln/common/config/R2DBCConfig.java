@@ -1,16 +1,13 @@
 package xln.common.config;
 
-import com.github.jasync.r2dbc.mysql.JasyncConnectionFactory;
-import com.github.jasync.sql.db.mysql.pool.MySQLConnectionFactory;
-import com.github.jasync.sql.db.mysql.util.R2DBCURLParser;
-import com.github.jasync.sql.db.mysql.util.URLParser;
+import io.asyncer.r2dbc.mysql.MySqlConnectionFactory;
 import io.r2dbc.spi.ConnectionFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.r2dbc.config.AbstractR2dbcConfiguration;
-import org.springframework.data.r2dbc.connectionfactory.R2dbcTransactionManager;
+import org.springframework.r2dbc.connection.R2dbcTransactionManager;
 import org.springframework.data.r2dbc.repository.config.EnableR2dbcRepositories;
 import org.springframework.transaction.ReactiveTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
@@ -26,10 +23,7 @@ public class R2DBCConfig extends AbstractR2dbcConfiguration {
     @Override
     @Bean
     public ConnectionFactory connectionFactory() {
-
-        return new JasyncConnectionFactory(new MySQLConnectionFactory(
-                R2DBCURLParser.INSTANCE.parseOrDie(url,  R2DBCURLParser.INSTANCE.getDEFAULT().getCharset())
-        ));
+        return MySqlConnectionFactory.from(R2dbcUrlAdapter.parse(url));
     }
 
     @Bean

@@ -57,7 +57,14 @@ public class APIAction implements Action {
         for(var kv : headers.entrySet()) {
             resolvedHeaders.put(context.patternReplace(kv.getKey()), context.patternReplace(kv.getValue()));
         }
-        return HttpUtils.httpCallMonoResponseEntity(resolvedPath, null, HttpMethod.resolve(method), Object.class, resolvedHeaders, resolvedBody);
+        HttpMethod resolvedMethod = null;
+        for (HttpMethod candidate : HttpMethod.values()) {
+            if (candidate.name().equals(method)) {
+                resolvedMethod = candidate;
+                break;
+            }
+        }
+        return HttpUtils.httpCallMonoResponseEntity(resolvedPath, null, resolvedMethod, Object.class, resolvedHeaders, resolvedBody);
     }
 
     @Override

@@ -1,46 +1,47 @@
 package xln.common.serializer
 
-import com.fasterxml.jackson.core.JsonGenerator
-import com.fasterxml.jackson.core.JsonParser
-import com.fasterxml.jackson.databind.*
-import com.fasterxml.jackson.databind.jsontype.TypeDeserializer
-import com.fasterxml.jackson.databind.jsontype.TypeSerializer
+import tools.jackson.core.JacksonException
+import tools.jackson.core.JsonGenerator
+import tools.jackson.core.JsonParser
+import tools.jackson.databind.*
+import tools.jackson.databind.jsontype.TypeDeserializer
+import tools.jackson.databind.jsontype.TypeSerializer
 import com.google.protobuf.util.JsonFormat
-import mu.KotlinLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import xln.common.utils.ProtoUtils
-import java.io.IOException
 
 private val log = KotlinLogging.logger {}
 
-class JacksonProtoAnySerializer(private val typeRegistry: JsonFormat.TypeRegistry) : JsonSerializer<com.google.protobuf.Any>() {
+class JacksonProtoAnySerializer(private val typeRegistry: JsonFormat.TypeRegistry) : ValueSerializer<com.google.protobuf.Any>() {
 
-    @Throws(IOException::class)
-    override fun serialize(value: com.google.protobuf.Any, gen: JsonGenerator, serializers: SerializerProvider) {
-        gen.writeRawValue(ProtoUtils.jsonUsingType(value, typeRegistry))
+    @Throws(JacksonException::class)
+    override fun serialize(value: com.google.protobuf.Any, gen: JsonGenerator, serializers: SerializationContext) {
+        val json = ProtoUtils.jsonUsingType(value, typeRegistry)
+            ?: throw DatabindException.from(gen, "Could not write protobuf Any JSON")
+        gen.writeRawValue(json)
     }
 
-    @Throws(IOException::class)
-    override fun serializeWithType(value: com.google.protobuf.Any, gen: JsonGenerator, serializers: SerializerProvider, typeSer: TypeSerializer) {
+    @Throws(JacksonException::class)
+    override fun serializeWithType(value: com.google.protobuf.Any, gen: JsonGenerator, serializers: SerializationContext, typeSer: TypeSerializer) {
         serialize(value, gen, serializers)
     }
 }
 
-class JacksonProtoAnyDeserializer(private val typeRegistry: JsonFormat.TypeRegistry): JsonDeserializer<com.google.protobuf.Any>() {
-    @Throws(IOException::class)
+class JacksonProtoAnyDeserializer(private val typeRegistry: JsonFormat.TypeRegistry): ValueDeserializer<com.google.protobuf.Any>() {
+    @Throws(JacksonException::class)
     override fun deserialize(parser: JsonParser, deserializer: DeserializationContext): com.google.protobuf.Any {
-        val codec = parser.codec
         return try {
-            val node = codec.readTree<JsonNode>(parser)
+            val node = deserializer.readTree(parser)
             ProtoUtils.fromJson(node.toString(), com.google.protobuf.Any::class.java, typeRegistry)
         } catch (ex: Exception) {
 
-            log.error("", ex)
-            throw IOException()
+            log.error(ex) { "" }
+            throw DatabindException.from(parser, "Could not read protobuf Any JSON", ex)
         }
 
     }
 
-    @Throws(IOException::class)
+    @Throws(JacksonException::class)
     override fun deserializeWithType(p: JsonParser, ctxt: DeserializationContext, typeDeserializer: TypeDeserializer): com.google.protobuf.Any  {
 
         return deserialize(p, ctxt)

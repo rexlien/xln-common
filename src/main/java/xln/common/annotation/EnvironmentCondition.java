@@ -1,12 +1,10 @@
 package xln.common.annotation;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Condition;
 import org.springframework.context.annotation.ConditionContext;
 import org.springframework.core.type.AnnotatedTypeMetadata;
-import org.springframework.core.type.classreading.AnnotationMetadataReadingVisitor;
+import org.springframework.core.type.AnnotationMetadata;
 import org.springframework.stereotype.Component;
-import xln.common.Context;
 
 @Component
 public class EnvironmentCondition implements Condition {
@@ -19,9 +17,9 @@ public class EnvironmentCondition implements Condition {
             return true;
         }
 
-        if(metadata instanceof AnnotationMetadataReadingVisitor) {
+        if(metadata instanceof AnnotationMetadata && isLegacyReadingVisitor(metadata)) {
 
-            AnnotationMetadataReadingVisitor visitor = (AnnotationMetadataReadingVisitor)metadata;
+            AnnotationMetadata visitor = (AnnotationMetadata)metadata;
             String clazzName = visitor.getClassName();
             String env = System.getenv(clazzName);
             if(env != null && env.equals("true")) {
@@ -31,5 +29,15 @@ public class EnvironmentCondition implements Condition {
         }
 
         return true;
+    }
+
+    private boolean isLegacyReadingVisitor(AnnotatedTypeMetadata metadata) {
+        // The old gate only matched this retired visitor, not ordinary ASM or reflection metadata.
+        for (Class<?> type = metadata.getClass(); type != null; type = type.getSuperclass()) {
+            if (type.getName().equals("org.springframework.core.type.classreading.AnnotationMetadataReadingVisitor")) {
+                return true;
+            }
+        }
+        return false;
     }
 }

@@ -1490,7 +1490,7 @@ public final class MessageDifferencer {
                 Object value = unknownType.getValues(unknownField).get(specificField.getIndex());
                 int wireFormat = unknownType.getWireFormat();
                 if (wireFormat == WireFormat.WIRETYPE_START_GROUP) {
-                    output.append(wrapDebugString(TextFormat.shortDebugString((UnknownFieldSet) value)));
+                    output.append(wrapDebugString(TextFormat.printer().emittingSingleLine(true).printToString((UnknownFieldSet) value)));
                 } else {
                     TextFormat.printUnknownFieldValue(wireFormat, value, output);
                 }

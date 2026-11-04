@@ -1,20 +1,19 @@
 package xln.common.serializer;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.ObjectCodec;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.jsontype.TypeDeserializer;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.jsontype.TypeDeserializer;
 import com.google.protobuf.Message;
 import com.google.protobuf.util.JsonFormat;
 import lombok.extern.slf4j.Slf4j;
 import xln.common.utils.ProtoUtils;
 
-import java.io.IOException;
-
 @Slf4j
-public class JacksonProtoMessageDeserializer extends JsonDeserializer<Message> {
+public class JacksonProtoMessageDeserializer extends ValueDeserializer<Message> {
     private JsonFormat.TypeRegistry typeRegistry = null;
 
     public JacksonProtoMessageDeserializer() {
@@ -26,12 +25,11 @@ public class JacksonProtoMessageDeserializer extends JsonDeserializer<Message> {
     }
 
     @Override
-    public Message deserialize(JsonParser parser, DeserializationContext deserializer) throws IOException {
+    public Message deserialize(JsonParser parser, DeserializationContext deserializer) throws JacksonException {
 
-        ObjectCodec codec = parser.getCodec();
         try {
 
-            JsonNode node = codec.readTree(parser);
+            JsonNode node = deserializer.readTree(parser);
             var className = node.get("java_class").asText();
             if(typeRegistry != null) {
                 return ProtoUtils.fromJson(node.toString(), className, typeRegistry);
@@ -39,18 +37,16 @@ public class JacksonProtoMessageDeserializer extends JsonDeserializer<Message> {
             return ProtoUtils.fromJson(node.toString(), className);
         }catch (Exception ex) {
             log.error("", ex);
-            throw new IOException();
+            throw DatabindException.from(parser, "Could not read protobuf JSON", ex);
         }
     }
 
     @Override
-    public Message deserializeWithType(JsonParser p, DeserializationContext ctxt, TypeDeserializer typeDeserializer) throws IOException {
+    public Message deserializeWithType(JsonParser p, DeserializationContext ctxt, TypeDeserializer typeDeserializer) throws JacksonException {
 
         var typeProperty = typeDeserializer.getPropertyName();
-        ObjectCodec codec = p.getCodec();
-
         try {
-            JsonNode node = codec.readTree(p);
+            JsonNode node = ctxt.readTree(p);
             var className = node.get(typeProperty).asText();
             return ProtoUtils.fromJson(node.toString(), className, typeRegistry);
         }catch (Exception ex) {

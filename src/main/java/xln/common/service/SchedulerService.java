@@ -2,7 +2,6 @@ package xln.common.service;
 
 
 import lombok.extern.slf4j.Slf4j;
-import net.logstash.logback.encoder.org.apache.commons.lang3.mutable.Mutable;
 import org.quartz.*;
 import org.quartz.impl.triggers.SimpleTriggerImpl;
 import org.quartz.spi.MutableTrigger;
@@ -18,8 +17,8 @@ import org.springframework.stereotype.Service;
 import xln.common.config.SchedulerConfig;
 import xln.common.config.ServiceConfig;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.PreDestroy;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 
 import java.sql.Date;
 import java.time.Instant;
@@ -145,8 +144,15 @@ public class SchedulerService {
         public void jobUnscheduled(TriggerKey triggerKey) {
             log.info("job unscheduled");
             try {
-                var objKey = scheduler.getTrigger(triggerKey).getJobKey();
-                var runner = (Function<RunningState, Boolean>) scheduler.getJobDetail(objKey).getJobDataMap().get("runner");
+                var trigger = scheduler.getTrigger(triggerKey);
+                if (trigger == null) {
+                    return;
+                }
+                var job = scheduler.getJobDetail(trigger.getJobKey());
+                if (job == null) {
+                    return;
+                }
+                var runner = (Function<RunningState, Boolean>) job.getJobDataMap().get("runner");
                 if (runner != null) {
                     runner.apply(new RunningState(JobState.UNSCHEDULED, IntervalState.INTERVAL));
                 }
@@ -297,10 +303,18 @@ public class SchedulerService {
 
     @PreDestroy
     void destroy() {
+        if (scheduler == null) {
+            return;
+        }
         try {
             scheduler.clear();
         }catch (SchedulerException ex) {
             log.error("", ex);
+        }
+        try {
+            scheduler.shutdown(false);
+        } catch (SchedulerException ex) {
+            log.error("scheduler shutdown failed", ex);
         }
     }
 

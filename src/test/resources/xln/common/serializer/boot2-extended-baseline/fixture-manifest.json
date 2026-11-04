@@ -1,0 +1,78 @@
+{
+  "old-reader-observations.json": {
+    "bytes": 3729,
+    "sha256": "57f8e8c15bc6fd939662837fc5fcc2fbd69dbc125c3c7118028af71c9816959f"
+  },
+  "protobuf-any-document.json": {
+    "bytes": 157,
+    "sha256": "c9fd92c3bdf779fc0e50e0f6e3e169f4bbc47d52fc230919b2c5c5a3f1485340"
+  },
+  "protobuf-any.bin": {
+    "bytes": 113,
+    "sha256": "4643c7b53506732f9112b8545c30af7f05003e3f46ecdd68349539b2c83a09eb"
+  },
+  "protobuf-any.json": {
+    "bytes": 157,
+    "sha256": "c9fd92c3bdf779fc0e50e0f6e3e169f4bbc47d52fc230919b2c5c5a3f1485340"
+  },
+  "protobuf-message-document.json": {
+    "bytes": 98,
+    "sha256": "aca2047a8e55ab0c75f11d06ab0e95c56b6a1c0a44a90c452a1c50f715a50bb7"
+  },
+  "protobuf-message-unknown.json": {
+    "bytes": 170,
+    "sha256": "b3a70d8d78bda5747c4153fd6fca623cb70c4863511ee32be5310ecaabc6218c"
+  },
+  "protobuf-message.json": {
+    "bytes": 146,
+    "sha256": "eed1217803333a78fbdf441ee22f7a6a2d9cb1efc539630ca83af00b1d4c6580"
+  },
+  "v1-kotlin-full.json": {
+    "bytes": 180,
+    "sha256": "644bc835e42a970cef9f93467bcd67234b4109ef67009395749c865793051218"
+  },
+  "v1-kotlin-immutable-list.json": {
+    "bytes": 198,
+    "sha256": "6f6b0b6b12c0f4f2fea055dad7089074bc7e4e6e9474895ef5e3519371f53d84"
+  },
+  "v1-kotlin-missing.json": {
+    "bytes": 29,
+    "sha256": "8f1a7e2966a0a39ab2e60919283b27840c0988a50cfb63c4f890a4fdb1b340f0"
+  },
+  "v1-kotlin-required-null.json": {
+    "bytes": 168,
+    "sha256": "65441c71a927f4d7f38ea04a66021a9269a2bcc7b223fe1b6b9caccdd5ba6559"
+  },
+  "v1-kotlin-unknown.json": {
+    "bytes": 204,
+    "sha256": "1ebee4a6d0b00abd6ff1cdd02f0f3e21a3065243efe24a4bf8e902fb08315c6e"
+  },
+  "v2-kotlin-full.json": {
+    "bytes": 121,
+    "sha256": "74b81b55d9e8dd6b4552b58b18af1cb76f41f6665e9e30ba2c59c9f2871a31c6"
+  },
+  "v2-kotlin-immutable-list.json": {
+    "bytes": 121,
+    "sha256": "74b81b55d9e8dd6b4552b58b18af1cb76f41f6665e9e30ba2c59c9f2871a31c6"
+  },
+  "v2-kotlin-missing.json": {
+    "bytes": 29,
+    "sha256": "8f1a7e2966a0a39ab2e60919283b27840c0988a50cfb63c4f890a4fdb1b340f0"
+  },
+  "v2-kotlin-required-null.json": {
+    "bytes": 109,
+    "sha256": "c1e291abd89984bad7fe8555ce045a1b45965ff072ce3fd47416d0afead3e931"
+  },
+  "v2-kotlin-unknown.json": {
+    "bytes": 145,
+    "sha256": "447e7bcd6caaabd116cb19776d01dfa2b2c25292317fd656f1ce7d04888f617b"
+  },
+  "v2-scala-custom.json": {
+    "bytes": 172,
+    "sha256": "8acd1b4fd16d71981a0e205efe7db402a00774980bed01248ef279004a212be7"
+  },
+  "v2-scala-default.json": {
+    "bytes": 91,
+    "sha256": "f2d0ea4043f84b4e3a0b59a5e8997d91d6b54aa4d163fa8e9b7fd2c62859201f"
+  }
+}

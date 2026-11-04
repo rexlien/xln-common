@@ -1,31 +1,48 @@
-
-
+import groovy.json.JsonSlurper
 
 plugins {
     id 'java'
-    id 'groovy'
-    id 'org.springframework.boot'
     id "com.google.protobuf"
     id "org.jetbrains.kotlin.jvm"
+    id 'io.spring.dependency-management'
 }
 
 
 group 'xln'
 version '1.0'
 
-
-
-sourceCompatibility = 1.11
-targetCompatibility = 1.11
-
+// The plain library imports the shared platform without applying the Boot application plugin.
+apply from: 'buildSrc/common-gradle/dependency-management.gradle'
 
 apply from : "buildSrc/common-gradle/common.gradle"
 
-apply from : "buildSrc/common-gradle/boot.gradle"
+// Preserve the compiler and test conventions needed by this plain library.
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    if (!options.compilerArgs.contains('-parameters')) options.compilerArgs.add('-parameters')
+}
+kotlin {
+    compilerOptions {
+        javaParameters = true
+    }
+}
+tasks.withType(Test).configureEach {
+    useJUnitPlatform {
+        includeEngines 'junit-jupiter'
+    }
+    environment 'TESTCONTAINERS_RYUK_DISABLED', 'true'
+    outputs.upToDateWhen { false }
+    testLogging {
+        showStandardStreams = true
+    }
+}
+
 apply from : "buildSrc/common-gradle/jar.gradle"
 apply from : "buildSrc/common-gradle/deps.gradle"
 apply from : "buildSrc/common-gradle/web.gradle"
 
+def discoveryManifest = new JsonSlurper().parse(file('src/test/testing/discovery-manifest.json'))
+apply from: 'src/test/build/test-selection.gradle'
 
 sourceSets {
     main {
@@ -33,11 +50,226 @@ sourceSets {
             srcDir 'src/main/xln-proto'
         }
     }
+    test {
+        // Kotlin 1.6 also discovers Kotlin files under Java roots, ignoring Java excludes.
+        java.setSrcDirs(discoveryManifest.unit.findAll { it.source.endsWith('.java') }.collect { file(it.source).parentFile })
+        kotlin.setSrcDirs(discoveryManifest.unit.findAll { it.source.endsWith('.kt') }.collect { file(it.source).parentFile })
+        resources.exclude '**/application*.yml', '**/application*.yaml', 'xln-beans-test.xml'
+        resources.exclude 'xln/common/storage/rocksdb-6-baseline/LOG', 'xln/common/storage/rocksdb-6-baseline/LOG.old.*'
+    }
+    integrationTest {
+        // Historical persisted values name the registered unit-test model classes.
+        compileClasspath += sourceSets.main.output + sourceSets.test.output
+        runtimeClasspath += sourceSets.main.output + sourceSets.test.output
+    }
 }
+
+configurations {
+    integrationTestImplementation.extendsFrom testImplementation
+    integrationTestRuntimeOnly.extendsFrom testRuntimeOnly
+}
+
+def verifyTestIsolation = tasks.register('verifyTestIsolation') {
+    group = 'verification'
+    description = 'Verify the explicit runnable identities and legacy source/method dispositions.'
+    doLast {
+        def nonblankString = { value -> value instanceof String && !value.trim().isEmpty() }
+        def runnableIdentities = []
+        [test: discoveryManifest.unit, integrationTest: discoveryManifest.integration].each { name, entries ->
+            if (!(entries instanceof List) || entries.empty || entries.any { entry ->
+                !(entry instanceof Map) || !nonblankString(entry.className) ||
+                        !(entry.methods instanceof List) || entry.methods.empty || entry.methods.any { !nonblankString(it) }
+            }) {
+                throw new GradleException("Invalid runnable identity registry for ${name}")
+            }
+            entries.each { entry ->
+                runnableIdentities.addAll(entry.methods.collect { "${entry.className}#${it}".toString() })
+            }
+        }
+        def registeredIdentities = runnableIdentities.toSet()
+        if (registeredIdentities.size() != runnableIdentities.size() || runnableIdentities.any {
+            !(it ==~ /[A-Za-z_$][A-Za-z0-9_$]*(\.[A-Za-z_$][A-Za-z0-9_$]*)+#[A-Za-z_$][A-Za-z0-9_$]*/)
+        }) {
+            throw new GradleException('Runnable identity registry contains duplicate or invalid class/method IDs.')
+        }
+        if (!(discoveryManifest.legacy instanceof List) || discoveryManifest.legacy.empty || discoveryManifest.legacy.any { entry ->
+            !(entry instanceof Map) || !nonblankString(entry.source) || !nonblankString(entry.className) ||
+                    !(entry.methods instanceof List) || entry.methods.empty || entry.methods.any { !nonblankString(it) }
+        }) {
+            throw new GradleException('Invalid legacy declaration inventory.')
+        }
+        def legacySources = fileTree('src/test/java/xln/common/test') {
+            include '**/*.java', '**/*.kt'
+        }.files.findAll { it.text =~ /@Test\b/ }
+        def manifestLegacySources = discoveryManifest.legacy.collect { file(it.source) }
+        if (legacySources != manifestLegacySources.toSet() ||
+                manifestLegacySources.size() != manifestLegacySources.toSet().size() ||
+                discoveryManifest.legacy.collect { it.className }.toSet().size() != discoveryManifest.legacy.size()) {
+            throw new GradleException('Legacy declaration inventory is stale; disposition every test explicitly.')
+        }
+        def methodCounts = [replaced: 0, characterized: 0, retired: 0, deferred: 0]
+        discoveryManifest.legacy.each { entry ->
+            def methods = (file(entry.source).text =~ /@Test\b[\s\S]*?(?:fun\s+|(?:public\s+)?void\s+)([A-Za-z0-9_]+)\s*\(/)
+                    .collect { it[1] }
+            if (methods != entry.methods || methods.size() != methods.toSet().size() ||
+                    !(entry.disposition in ['deferred', 'reconciled']) ||
+                    !nonblankString(entry.reason) || !nonblankString(entry.checkpoint)) {
+                throw new GradleException("Legacy disposition is stale or incomplete: ${entry.className}")
+            }
+            if (entry.containsKey('methodDispositions')) {
+                def dispositions = entry.methodDispositions
+                if (!(dispositions instanceof Map) || dispositions.keySet() != methods.toSet()) {
+                    throw new GradleException("Legacy method disposition keys differ from original declarations: ${entry.className}")
+                }
+                dispositions.each { method, disposition ->
+                    if (!(disposition instanceof Map) ||
+                            disposition.keySet() != ['disposition', 'replacements', 'reason', 'qualification'].toSet() ||
+                            !(disposition.disposition in methodCounts.keySet()) ||
+                            !(disposition.replacements instanceof List) ||
+                            !nonblankString(disposition.reason) || !nonblankString(disposition.qualification)) {
+                        throw new GradleException("Invalid legacy method disposition: ${entry.className}#${method}")
+                    }
+                    def replacements = disposition.replacements
+                    if (replacements.any { !(it instanceof String) || !registeredIdentities.contains(it) } ||
+                            replacements.size() != replacements.toSet().size() ||
+                            ((disposition.disposition in ['replaced', 'characterized']) == replacements.empty)) {
+                        throw new GradleException("Invalid legacy replacement IDs: ${entry.className}#${method}")
+                    }
+                    methodCounts[disposition.disposition] = methodCounts[disposition.disposition] + 1
+                }
+                def allResolved = dispositions.values().every { it.disposition != 'deferred' }
+                if ((entry.disposition == 'reconciled') != allResolved) {
+                    throw new GradleException("Legacy class disposition contradicts its method dispositions: ${entry.className}")
+                }
+            } else {
+                if (entry.disposition != 'deferred') {
+                    throw new GradleException("Reconciled legacy class requires complete method dispositions: ${entry.className}")
+                }
+                methodCounts.deferred += methods.size()
+            }
+        }
+        def allReconciled = discoveryManifest.legacy.every { it.disposition == 'reconciled' }
+        def dispositionComplete = discoveryManifest.containsKey('legacyDispositionComplete') ? discoveryManifest.legacyDispositionComplete : false
+        if (!(dispositionComplete instanceof Boolean) || dispositionComplete != allReconciled) {
+            throw new GradleException('legacyDispositionComplete must equal whether every legacy class is reconciled.')
+        }
+        if (!(discoveryManifest.legacyCoverageComplete instanceof Boolean) ||
+                (discoveryManifest.legacyCoverageComplete &&
+                        (!dispositionComplete || methodCounts.characterized != 0 || methodCounts.deferred != 0))) {
+            throw new GradleException('legacyCoverageComplete contradicts unresolved or characterized legacy methods.')
+        }
+        [test: discoveryManifest.unit, integrationTest: discoveryManifest.integration].each { name, entries ->
+            def sources = sourceSets[name]
+            if (!entries || entries.any { !file(it.source).isFile() || !it.methods }) {
+                throw new GradleException("Missing runnable manifest source or methods for ${name}")
+            }
+            def expectedJava = entries.findAll { it.source.endsWith('.java') }.collect { file(it.source) }.toSet()
+            def expectedKotlin = entries.findAll { it.source.endsWith('.kt') }.collect { file(it.source) }.toSet()
+            if (expectedJava.size() + expectedKotlin.size() != entries.size()) {
+                throw new GradleException("Unsupported or duplicate runnable manifest source for ${name}")
+            }
+            def javaInputs = tasks.named(sources.compileJavaTaskName).get().source.files
+            def kotlinSources = sources.kotlin.files
+            def kotlinInputs = tasks.named(sources.getCompileTaskName('kotlin')).get().sources.files
+            if (sources.allJava.files != expectedJava || javaInputs != expectedJava ||
+                    kotlinSources.findAll { it.name.endsWith('.kt') }.toSet() != expectedKotlin ||
+                    !((expectedJava + expectedKotlin).containsAll(kotlinSources)) ||
+                    kotlinInputs.findAll { it.name.endsWith('.kt') }.toSet() != expectedKotlin ||
+                    !((expectedJava + expectedKotlin).containsAll(kotlinInputs))) {
+                throw new GradleException("Java/Kotlin compiler inputs differ from the runnable manifest for ${name}")
+            }
+            if (sources.allSource.files.any { it.toPath().startsWith(file('src/test/java/xln/common/test').toPath()) }) {
+                throw new GradleException("Unsafe legacy source is eligible for ${sources.name}")
+            }
+            if (sources.resources.files.any { it.name.startsWith('application') || it.name == 'xln-beans-test.xml' }) {
+                throw new GradleException("Application profile/resource is eligible for ${sources.name}")
+            }
+        }
+        def reconciledClasses = discoveryManifest.legacy.count { it.disposition == 'reconciled' }
+        logger.lifecycle("Isolation inventory: ${discoveryManifest.legacy.size()} legacy classes / ${methodCounts.values().sum()} declarations; " +
+                "classes deferred=${discoveryManifest.legacy.size() - reconciledClasses}, reconciled=${reconciledClasses}; " +
+                "methods replaced=${methodCounts.replaced}, characterized=${methodCounts.characterized}, retired=${methodCounts.retired}, deferred=${methodCounts.deferred}; " +
+                "dispositionComplete=${dispositionComplete}; ${discoveryManifest.legacyCoverageComplete ? 'complete' : 'incomplete'} coverage.")
+    }
+}
+
+def currentTestExecution = [test: false, integrationTest: false]
+def discoveryPreflights = [:]
+def executionVerifications = [:]
+[test: discoveryManifest.unit, integrationTest: discoveryManifest.integration].each { name, entries ->
+    discoveryPreflights[name] = tasks.register("${name}DiscoveryPreflight") {
+        dependsOn verifyTestIsolation, sourceSets[name].classesTaskName
+        doLast {
+            def task = tasks.named(name, Test).get()
+            def expectedClassFiles = entries.collect { entry ->
+                def relativeClass = entry.className.replace('.', '/') + '.class'
+                def matches = task.testClassesDirs.files.collect { new File(it, relativeClass) }.findAll { it.isFile() }
+                if (matches.size() != 1) {
+                    throw new GradleException("Missing or ambiguous compiled test class for ${task.name}: ${entry.className}")
+                }
+                matches.first()
+            }.toSet()
+            if (task.candidateClassFiles.files != expectedClassFiles || expectedClassFiles.empty) {
+                throw new GradleException("Empty or mismatched candidate test classes for ${task.name}")
+            }
+        }
+    }
+    executionVerifications[name] = tasks.register("${name}ExecutionVerification") {
+        doLast {
+            if (!currentTestExecution[name]) {
+                throw new GradleException("No verified current execution for ${name}; stale results cannot satisfy discovery.")
+            }
+        }
+    }
+}
+
+def configureDiscovery = { Test task, entries ->
+    task.dependsOn discoveryPreflights[task.name]
+    task.finalizedBy executionVerifications[task.name]
+    task.outputs.upToDateWhen { false }
+    task.outputs.doNotCacheIf('Discovery requires test execution in the current invocation') { true }
+    task.include entries.collect { it.className.replace('.', '/') + '.class' }
+    def propertyName = task.name == 'test' ? 'xlnUnitTests' : 'xlnIntegrationTests'
+    def selection = selectedTestIdentities(entries, providers.gradleProperty(propertyName).orNull)
+    if (selection.patterns) {
+        task.filter.setIncludePatterns(*selection.patterns)
+    }
+    def expected = selection.identities
+    def actual = Collections.synchronizedSet(new LinkedHashSet<String>())
+    task.afterTest { descriptor, result ->
+        actual.add("${descriptor.className}#${descriptor.name.replaceFirst(/\(\)$/, '')}".toString())
+    }
+    task.afterSuite { descriptor, result ->
+        if (descriptor.parent == null) {
+            if (actual != expected || result.testCount == 0 || result.skippedTestCount != 0) {
+                throw new GradleException("${task.name} discovery mismatch: expected=${expected}, actual=${actual}, skipped=${result.skippedTestCount}")
+            }
+            currentTestExecution[task.name] = true
+            logger.lifecycle("${task.name}: verified ${result.testCount} expected test identities; no skipped tests.")
+        }
+    }
+}
+
+test {
+    configureDiscovery(delegate, discoveryManifest.unit)
+}
+
+def integrationTestTask = tasks.register('integrationTest', Test) {
+    description = 'Run explicitly inventoried isolated container tests.'
+    group = 'verification'
+    testClassesDirs = sourceSets.integrationTest.output.classesDirs
+    classpath = sourceSets.integrationTest.runtimeClasspath
+    shouldRunAfter test
+    configureDiscovery(delegate, discoveryManifest.integration)
+}
+
+check.dependsOn integrationTestTask
+
+apply from: 'src/test/build/r2dbc-compatibility.gradle'
+
 dependencies {
     
-    testImplementation "org.testcontainers:kafka:1.15.3"
-    testImplementation "com.squareup.okhttp3:mockwebserver:3.14.9"
+    testImplementation "com.squareup.okhttp3:mockwebserver3:$versions.mockwebserver"
 
 }
 project.xlnCompileOnly(libs.sparkSet)

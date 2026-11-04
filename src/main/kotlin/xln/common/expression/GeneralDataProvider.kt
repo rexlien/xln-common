@@ -7,7 +7,7 @@ import com.google.common.hash.Hashing
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.future.future
 import kotlinx.coroutines.reactive.awaitFirstOrNull
-import mu.KotlinLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.http.HttpMethod
 import org.springframework.http.ResponseEntity
 import org.springframework.util.MultiValueMap
@@ -36,7 +36,7 @@ open class GeneralDataProvider : Context.DataProvider {
     private val hf = Hashing.murmur3_32()
 
     private object Mapper {
-        val mapper: ObjectMapper = ObjectMapper().registerModule(KotlinModule())
+        val mapper: ObjectMapper = ObjectMapper().registerModule(KotlinModule.Builder().build())
 
     }
 
@@ -49,7 +49,7 @@ open class GeneralDataProvider : Context.DataProvider {
             return cacheMono
         }
 
-        log.debug("cached missed : $key")
+        log.debug { "cached missed : $key" }
         cacheMono = HttpUtils.httpCallMonoResponseEntity<String>(url, null, HttpMethod.GET, String::class.java, headers, body).cache()
         httpMonoCache[key] = cacheMono
         return cacheMono
@@ -99,13 +99,14 @@ open class GeneralDataProvider : Context.DataProvider {
 
                 var response: ResponseEntity<String>?
                 try {
-                    response = responseMono!!.awaitFirstOrNull()
+                    response = responseMono.awaitFirstOrNull()
                 } catch (ex: WebClientResponseException) {
                     response = null
                 }
-                if (response != null && response.hasBody()) {
+                val responseBody = response?.body
+                if (responseBody != null) {
 
-                    val body: Map<String, Any> = Mapper.mapper.readValue(response.body)
+                    val body: Map<String, Any> = Mapper.mapper.readValue(responseBody)
                     var responsePath = params.getFirst("_resPath") as String?
                     if (responsePath == null) {
                         responsePath = ""

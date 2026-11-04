@@ -1,0 +1,108 @@
+import org.gradle.api.tasks.compile.JavaCompile
+import org.gradle.api.tasks.scala.ScalaCompile
+import org.gradle.util.GradleVersion
+
+// Configuration only: this task deliberately has no compilation or archive dependencies.
+gradle.projectsEvaluated {
+    def project = gradle.rootProject
+    project.tasks.register('verifyToolchainConfiguration') {
+        group = 'verification'
+        description = 'Check the Java 17 toolchain and plain library JAR configuration without compiling.'
+        doLast {
+            def mismatches = []
+            def expect = { boolean condition, String message ->
+                if (!condition) mismatches.add(message)
+            }
+            expect(GradleVersion.current().version == '8.14.6', "Gradle: expected 8.14.6, actual ${GradleVersion.current()}")
+            expect(JavaVersion.current() == JavaVersion.VERSION_17, "Gradle JVM: expected 17, actual ${JavaVersion.current()}")
+            def java = project.extensions.getByName('java')
+            expect(java.toolchain.languageVersion.orNull?.asInt() == 17, "Java toolchain: expected 17, actual ${java.toolchain.languageVersion.orNull}")
+            expect(java.sourceCompatibility == JavaVersion.VERSION_17, "Java source: expected 17, actual ${java.sourceCompatibility}")
+            expect(java.targetCompatibility == JavaVersion.VERSION_17, "Java target: expected 17, actual ${java.targetCompatibility}")
+            project.tasks.withType(JavaCompile).each { task ->
+                expect(task.sourceCompatibility == '17' && task.targetCompatibility == '17' && task.options.release.orNull == 17,
+                        "${task.name}: expected source/target/release 17, actual ${task.sourceCompatibility}/${task.targetCompatibility}/${task.options.release.orNull}")
+                expect(task.options.encoding == 'UTF-8' && task.options.compilerArgs.contains('-parameters'),
+                        "${task.name}: UTF-8 and Java parameter metadata must be retained")
+            }
+            def kotlinTasks = project.tasks.findAll { it.name.startsWith('compile') && it.name.endsWith('Kotlin') }
+            expect(!kotlinTasks.empty, 'Kotlin compile tasks are missing')
+            kotlinTasks.each { task ->
+                def target = task.hasProperty('compilerOptions') ? task.compilerOptions.jvmTarget.orNull?.target : task.kotlinOptions.jvmTarget
+                expect(target == '17', "${task.name}: expected Kotlin target 17, actual ${target}")
+                expect(task.compilerOptions.javaParameters.orNull == true, "${task.name}: Kotlin parameter metadata must be retained")
+            }
+            project.tasks.withType(ScalaCompile).each { task ->
+                expect(task.sourceCompatibility == '17' && task.targetCompatibility == '17',
+                        "${task.name}: expected Scala source/target 17, actual ${task.sourceCompatibility}/${task.targetCompatibility}")
+            }
+            expect(!project.plugins.hasPlugin('org.springframework.boot'), 'Plain library must not apply the Boot application plugin')
+            def managed = project.dependencyManagement.managedVersions
+            expect(managed['org.springframework.boot:spring-boot'] == '4.1.2',
+                    "Boot BOM: expected 4.1.2, actual ${managed['org.springframework.boot:spring-boot']}")
+            expect(managed['org.springframework.boot:spring-boot-loader'] == '4.1.2',
+                    "Boot fixture loader: expected 4.1.2, actual ${managed['org.springframework.boot:spring-boot-loader']}")
+            ['com.fasterxml.jackson.core:jackson-annotations': '2.21',
+             'com.fasterxml.jackson.core:jackson-core': '2.21.8',
+             'com.fasterxml.jackson.core:jackson-databind': '2.21.8',
+             'com.fasterxml.jackson.module:jackson-module-kotlin': '2.21.8',
+             'tools.jackson.core:jackson-core': '3.1.8',
+             'tools.jackson.core:jackson-databind': '3.1.8',
+             'tools.jackson.module:jackson-module-kotlin': '3.1.8',
+             'tools.jackson.module:jackson-module-scala_2.13': '3.1.8',
+             'at.yawk.lz4:lz4-java': '1.11.4',
+             'com.github.luben:zstd-jni': '1.5.7-14',
+             'org.xerial.snappy:snappy-java': '1.1.10.10',
+             'ch.qos.logback:logback-classic': '1.6.6',
+             'ch.qos.logback:logback-core': '1.6.6',
+             'net.minidev:json-smart': '2.6.1',
+             'net.minidev:accessors-smart': '2.6.1',
+             'org.ow2.asm:asm': '9.11.1',
+             'org.ow2.asm:asm-analysis': '9.11.1',
+             'org.ow2.asm:asm-commons': '9.11.1',
+             'org.ow2.asm:asm-tree': '9.11.1',
+             'org.ow2.asm:asm-util': '9.11.1',
+             'org.springframework.boot:spring-boot-starter-test': '4.1.2',
+             'jakarta.validation:jakarta.validation-api': '3.1.1',
+             'org.apache.kafka:kafka-clients': '4.2.2'].each { module, version ->
+                expect(managed[module] == version, "Shared platform/security management: ${module} expected ${version}, actual ${managed[module]}")
+            }
+            def protobuf = project.extensions.getByName('protobuf')
+            protobuf.protoc { locator ->
+                expect(locator.artifact == "com.google.protobuf:protoc:${managed['com.google.protobuf:protobuf-java']}",
+                        'Protoc generator must use the final owning platform version')
+            }
+            protobuf.plugins { locators ->
+                expect(locators.getByName('grpc').artifact == "io.grpc:protoc-gen-grpc-java:${managed['io.grpc:grpc-core']}",
+                        'gRPC Java generator must use the final owning platform version')
+                expect(locators.getByName('grpckt').artifact == "io.grpc:protoc-gen-grpc-kotlin:${managed['io.grpc:grpc-kotlin-stub']}:jdk8@jar",
+                        'gRPC Kotlin generator must use the final owning platform version')
+            }
+            def kotlinPlugin = project.plugins.getPlugin('org.jetbrains.kotlin.jvm')
+            def kotlinVersion = kotlinPlugin.class.classLoader.loadClass('org.jetbrains.kotlin.config.KotlinCompilerVersion').getField('VERSION').get(null)
+            expect(kotlinVersion == '2.3.21', "Kotlin plugin: expected 2.3.21, actual ${kotlinVersion}")
+            ['kotlin-stdlib', 'kotlin-reflect'].each { name ->
+                expect(managed["org.jetbrains.kotlin:${name}".toString()] == kotlinVersion,
+                        "${name}: owning Boot BOM must agree with Kotlin plugin ${kotlinVersion}")
+            }
+            def protobufPlugin = project.plugins.getPlugin('com.google.protobuf')
+            def protobufLocation = protobufPlugin.class.protectionDomain.codeSource.location.path
+            expect(protobufLocation.endsWith('/protobuf-gradle-plugin-0.10.0.jar'), 'Protobuf plugin: expected stable 0.10.0')
+            def jar = project.tasks.named('jar').get()
+            expect(jar.enabled && jar.archiveClassifier.get() == '', 'Plain library jar must be enabled and unclassified')
+            ['bootJar', 'bootWar', 'war'].each { name ->
+                def task = project.tasks.findByName(name)
+                expect(task == null || !task.enabled, "${name} must be disabled for the plain library")
+            }
+            expect(project.tasks.findByName('bootJarMainClassName') == null, 'Obsolete bootJarMainClassName task must be absent')
+            ['bootRun', 'bootBuildImage', 'bootJar', 'bootWar'].each { name ->
+                expect(project.tasks.findByName(name) == null, "Application task ${name} must be absent from the plain library")
+            }
+            if (!mismatches.empty) {
+                throw new GradleException('Toolchain/plain-JAR configuration mismatches:\n - ' + mismatches.join('\n - '))
+            }
+            logger.lifecycle('Verified Gradle 8.14.6, JVM/toolchain 17, all Java/Kotlin/Scala targets 17, Boot 4.1.2 with central security policy, Kotlin 2.3.21, protobuf plugin/generator configuration, plain library JAR configuration.')
+            logger.lifecycle('Configuration only: no production sources compiled and no JAR was created or inspected.')
+        }
+    }
+}

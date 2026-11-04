@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.retry
 import kotlinx.coroutines.reactive.awaitFirstOrNull
 import kotlinx.coroutines.reactive.awaitSingle
 import kotlinx.coroutines.runBlocking
-import mu.KotlinLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import mvccpb.Kv
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
@@ -28,7 +28,7 @@ import xln.common.proto.config.ConfigOuterClass
 import xln.common.service.EtcdClient
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
-import javax.annotation.PreDestroy
+import jakarta.annotation.PreDestroy
 
 typealias WatchHandler = (watchID: Long, phase: ConfigStore.WatchPhase, events: List<Kv.Event> ) -> Unit
 
@@ -63,9 +63,10 @@ class ConfigStore(private val etcdConfig: EtcdConfig, private val etcdClient: Et
 
     @Volatile
     private var subscribers = ConcurrentHashMap<Long, Disposable>()
+    private val connectionEvents: Disposable
 
     init {
-        watchManager.connectionEventSource.subscribe {
+        connectionEvents = watchManager.connectionEventSource.subscribe {
             if (it == GrpcFluxStream.ConnectionEvent.RE_CONNECTED) {
                 serializeExecutor.submit {
                     runBlocking {
@@ -87,15 +88,16 @@ class ConfigStore(private val etcdConfig: EtcdConfig, private val etcdClient: Et
 
         registeredWatch[directory] = WatchRegistry(watchHandler)
         startWatch(directory, watchHandler)
-        log.info("Directory:${directory} watch registered")
+        log.info { "Directory:${directory} watch registered" }
 
     }
 
     @PreDestroy
     private fun destroy() {
+        connectionEvents.dispose()
         cleanSubscribers()
         serializeExecutor.shutdown()
-        log.info("Config store destroyed")
+        log.info { "Config store destroyed" }
     }
 
     private fun cleanSubscribers() {
@@ -115,7 +117,7 @@ class ConfigStore(private val etcdConfig: EtcdConfig, private val etcdClient: Et
                 }
             }
         }catch (ex: Exception) {
-            log.error("config watch failed", ex);
+            log.error(ex) { "config watch failed" };
         }
     }
 
@@ -131,7 +133,7 @@ class ConfigStore(private val etcdConfig: EtcdConfig, private val etcdClient: Et
 
         }catch (ex: Exception) {
 
-            log.error("registered watch failed", ex)
+            log.error(ex) { "registered watch failed" }
         }
     }
 
@@ -207,7 +209,7 @@ class ConfigStore(private val etcdConfig: EtcdConfig, private val etcdClient: Et
 
     suspend fun startWatch(directory: String, watchHandler: WatchHandler? = null) {
 
-        log.info("Config Directory Start Watching : ${directory}")
+        log.info { "Config Directory Start Watching : ${directory}" }
         //log.debug("start watch")
         val res = watchManager.watchPath(genDir(directory), true, true)
 
@@ -230,7 +232,7 @@ class ConfigStore(private val etcdConfig: EtcdConfig, private val etcdClient: Et
                 }
                 watchHandler(res.watchID, WatchPhase.INIT, tmpList)
             }catch (ex: Exception) {
-                log.error("Handler, error", ex)
+                log.error(ex) { "Handler, error" }
             }
         }
 
@@ -246,7 +248,7 @@ class ConfigStore(private val etcdConfig: EtcdConfig, private val etcdClient: Et
                         try {
                             watchHandler(res.watchID, WatchPhase.RUNNING, it.eventsList)
                         }catch (ex: Exception) {
-                            log.error("Handler, error", ex)
+                            log.error(ex) { "Handler, error" }
                         }
                     }
 
@@ -263,7 +265,7 @@ class ConfigStore(private val etcdConfig: EtcdConfig, private val etcdClient: Et
 
                         }
                     } catch (ex: Exception) {
-                        log.error("Config watch failed", ex)
+                        log.error(ex) { "Config watch failed" }
                     }
 
                 }

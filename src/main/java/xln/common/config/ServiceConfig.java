@@ -17,7 +17,6 @@ import org.springframework.validation.annotation.Validated;
 import xln.common.service.MongoService;
 import xln.common.service.RedisService;
 
-import javax.annotation.PostConstruct;
 import java.util.*;
 
 @ConfigurationProperties(prefix="xln.service-config")

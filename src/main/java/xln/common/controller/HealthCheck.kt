@@ -2,8 +2,8 @@ package xln.common.controller
 
 import io.grpc.ConnectivityState
 import kotlinx.coroutines.runBlocking
-import org.springframework.boot.actuate.health.AbstractReactiveHealthIndicator
-import org.springframework.boot.actuate.health.Health
+import org.springframework.boot.health.contributor.AbstractReactiveHealthIndicator
+import org.springframework.boot.health.contributor.Health
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.stereotype.Component
 import reactor.core.publisher.Mono
@@ -18,16 +18,16 @@ private val scheduler = Schedulers.newSingle("xln-health-check")
 class EtcdHealthIndicator(private val etcdClient: EtcdClient) : AbstractReactiveHealthIndicator() {
 
 
-    override fun doHealthCheck(builder: Health.Builder?): Mono<Health> {
+    override fun doHealthCheck(builder: Health.Builder): Mono<Health> {
 
         return Mono.create<Health> {
 
                 val conState = etcdClient.getConnectivityState(false)
                 if (conState == ConnectivityState.IDLE || conState == ConnectivityState.READY) {
-                    it.success(builder!!.up().build())
+                    it.success(builder.up().build())
 
                 } else {
-                    it.success(builder!!.down().build())
+                    it.success(builder.down().build())
                 }
 
 

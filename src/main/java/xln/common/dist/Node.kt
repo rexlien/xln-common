@@ -4,7 +4,7 @@ import com.google.protobuf.ByteString
 import com.google.protobuf.InvalidProtocolBufferException
 import etcdserverpb.Rpc
 import kotlinx.coroutines.runBlocking
-import mu.KotlinLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import mvccpb.Kv
 import xln.common.etcd.KVManager
 import xln.common.proto.dist.Dist
@@ -37,9 +37,9 @@ class Root : Versioned, ClusterAware {
 
             is LeaderUp -> {
                 if (controllerNode.setProp(clusterEvent.leader)) {
-                    log.debug("leader up")
+                    log.debug { "leader up" }
                     if (clusterEvent.leader.info!!.key == selfKey) {
-                        log.debug("I am controller")
+                        log.debug { "I am controller" }
                         controllerNode.asT<Node>()!!.setSelf(true)
                         //controllerNode.setSelf(true)
                         runBlocking {
@@ -50,10 +50,10 @@ class Root : Versioned, ClusterAware {
                 }
             }
             is LeaderDown -> {
-                log.debug("leader down")
+                log.debug { "leader down" }
                 controllerNode.setProp(clusterEvent.leader)
                 if (isLeader) {
-                    log.debug("I am NOT controller anymore")
+                    log.debug { "I am NOT controller anymore" }
                     //controllerNode?.setSelf(false)
                     runBlocking {
                         onLeaderChanged(clusterEvent, false)
@@ -79,7 +79,7 @@ class Root : Versioned, ClusterAware {
             fluxSink.flux.subscribe {
                 when (it) {
                     is NodeUp -> {
-                        log.debug("node up")
+                        log.debug { "node up" }
                         if (it.node.info!!.key == selfKey) {
                             it.node.setSelf(true);
                         } else {
@@ -89,7 +89,7 @@ class Root : Versioned, ClusterAware {
                         printNode()
                     }
                     is NodeDown -> {
-                        log.debug("node down")
+                        log.debug { "node down" }
                         channelManager.closeChannel(it.node)
                         nodes.versionRemove(it.node.storeKey!!, it.node, null)
                         printNode()
@@ -142,7 +142,8 @@ class Root : Versioned, ClusterAware {
         nodes.forEach {
             when (val versioned = it.value) {
                 is Node -> {
-                    log.debug("key: ${it.key} value: ${versioned.info!!.name}")
+                    val nodeLogMessage = "key: ${it.key} value: ${versioned.info!!.name}"
+                    log.debug { nodeLogMessage }
                 }
             }
         }
@@ -206,7 +207,7 @@ class Node : Versioned {
             this.info = Dist.NodeInfo.parseFrom(info)
             storeKey = this.info!!.getKey()
         } catch (ex: InvalidProtocolBufferException) {
-            log.error("", ex)
+            log.error(ex) { "" }
         }
     }
 
@@ -232,18 +233,19 @@ class Node : Versioned {
     fun onShutdown() {
         //log.debug("on shutdown");
         if (self && info != null) {
-            log.debug("delete self:$storeKey")
+            log.debug { "delete self:$storeKey" }
             try {
                 if (createRevision != 0L) {
-                    log.debug("delete create revision:$createRevision")
+                    log.debug { "delete create revision:$createRevision" }
                     val txn = cluster.etcdClient.kvManager.transactDelete(Rpc.DeleteRangeRequest.newBuilder().setKey(ByteString.copyFromUtf8(storeKey)).build(),
                             KVManager.TransactDelete().enableCompareCreateRevision(createRevision)).block(Duration.ofSeconds(3))
-                    log.debug("transact delete:" + Boolean.toString(txn.succeeded))
+                        ?: throw NullPointerException("transaction response")
+                    log.debug { "transact delete:" + Boolean.toString(txn.succeeded) }
                 } else {
                     cluster.etcdClient.kvManager.delete(Rpc.DeleteRangeRequest.newBuilder().setKey(ByteString.copyFromUtf8(storeKey)).build()).block(Duration.ofSeconds(3))
                 }
             } catch (ex: RuntimeException) {
-                log.warn("timeout when shutdown", ex)
+                log.warn(ex) { "timeout when shutdown" }
             }
         }
     }

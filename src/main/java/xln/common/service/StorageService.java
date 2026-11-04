@@ -9,8 +9,7 @@ import xln.common.dist.ClusterService;
 import xln.common.proto.command.Command;
 import xln.common.store.RocksDBStore;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.PreDestroy;
+import jakarta.annotation.PreDestroy;
 import java.util.Collections;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -37,9 +36,13 @@ public class StorageService {
     @PreDestroy
     public void destroy() {
 
-        for(Map.Entry<String, RocksDBStore> kv: rocksDBs.entrySet()) {
-
-            kv.getValue().close();
+        try {
+            for(Map.Entry<String, RocksDBStore> kv: rocksDBs.entrySet()) {
+                kv.getValue().close();
+            }
+        } finally {
+            rocksDBs.clear();
+            options.close();
         }
 
     }

@@ -8,11 +8,11 @@ import io.grpc.protobuf.services.ProtoReflectionService
 import kotlinx.coroutines.*
 import kotlinx.coroutines.reactive.awaitSingle
 import kotlinx.coroutines.reactor.mono
-import mu.KotlinLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import mvccpb.Kv
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
-import org.springframework.boot.web.context.WebServerInitializedEvent
+import org.springframework.boot.web.server.context.WebServerInitializedEvent
 import org.springframework.context.ApplicationListener
 import org.springframework.http.server.reactive.ServerHttpRequest
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory
@@ -22,7 +22,8 @@ import reactor.core.publisher.Flux
 import reactor.core.publisher.FluxSink
 import reactor.core.publisher.Mono
 import reactor.core.scheduler.Schedulers
-import reactor.retry.retryExponentialBackoff
+import reactor.retry.Jitter
+import reactor.retry.Retry
 import xln.common.Context
 import xln.common.config.ClusterConfig
 import xln.common.config.CommonConfig
@@ -37,7 +38,7 @@ import xln.common.utils.NetUtils
 import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
-import javax.annotation.PreDestroy
+import jakarta.annotation.PreDestroy
 
 
 private val log = KotlinLogging.logger {}
@@ -108,7 +109,7 @@ class Cluster(val clusterConfig: ClusterConfig, val clusterProperty: ClusterProp
                 //removed but not crashed
                 if (it.info == curLeaseInfo?.awaitSingle()) {
 
-                    log.debug("recreate lease");
+                    log.debug { "recreate lease" };
                     //root = Root(this@Cluster, clusterProperty.nodeKey)
                     curLeaseInfo = startNewLease()
                 }
@@ -131,7 +132,7 @@ class Cluster(val clusterConfig: ClusterConfig, val clusterProperty: ClusterProp
                 return@mono Unit
             }
 
-            log.debug("watchID : $watchID received  revision : ${it.header.revision}")
+            log.debug { "watchID : $watchID received  revision : ${it.header.revision}" }
 
             try {
                 when(watchID) {
@@ -157,15 +158,15 @@ class Cluster(val clusterConfig: ClusterConfig, val clusterProperty: ClusterProp
                                 val controllerNode = Node(this@Cluster, watchEvent.kv)
                                 clusterEventSource.sink.next(LeaderUp(controllerNode!!));
 
-                                log.info(watchEvent.kv.toString())
+                                log.info { watchEvent.kv.toString() }
 
                             } else {
                                 val controllerNode = Node(this@Cluster, watchEvent.kv)
                                 clusterEventSource.sink.next(LeaderDown(controllerNode))
-                                log.info(watchEvent.kv.toString())
+                                log.info { watchEvent.kv.toString() }
                                 var result = this@Cluster.etcdClient.kvManager.transactPut(KVManager.TransactPut(PutOptions().withKey(this@Cluster.clusterProperty.controllerNodeDir).
                                         withValue(this@Cluster.myNodeInfo?.toByteString()).withLeaseID(curLeaseInfo?.awaitSingle()!!.leaseID)).putIfAbsent()).awaitSingle()
-                                log.debug("controller put result:"+result.succeeded)
+                                log.debug { "controller put result:"+result.succeeded }
                             }
                         //}
                     }
@@ -186,7 +187,7 @@ class Cluster(val clusterConfig: ClusterConfig, val clusterProperty: ClusterProp
 
 
             }catch (ex : Exception) {
-                log.error("", ex)
+                log.error(ex) { "" }
             }
             Unit
         }
@@ -212,27 +213,31 @@ class Cluster(val clusterConfig: ClusterConfig, val clusterProperty: ClusterProp
         server.shutdownNow()//?.awaitTermination(30, TimeUnit.SECONDS)
         serializeExecutor.shutdownNow()
 
-        log.info("cluster destroyed")
+        log.info { "cluster destroyed" }
 
     }
 
     private fun startNewLease() : Mono<LeaseManager.LeaseInfo> {
-        log.debug("start new lease called")
+        log.debug { "start new lease called" }
         val ret = createSelfLease().cache()
-        ret.subscribe { _ -> log.debug("cluster inited")}
+        ret.subscribe { _ -> log.debug { "cluster inited" }}
         return ret;
     }
 
     private fun createSelfLease(): Mono<LeaseManager.LeaseInfo> {
-        return etcdClient.leaseManager.createOrGetLease(0, 20, true, 5000).retryExponentialBackoff( Long.MAX_VALUE,
-                Duration.ofSeconds(10), Duration.ofSeconds(20), true).flatMap {
+        val retry = Retry.any<LeaseManager.LeaseInfo>()
+                .retryMax(Long.MAX_VALUE)
+                .exponentialBackoff(Duration.ofSeconds(10), Duration.ofSeconds(20))
+                .jitter(Jitter.random())
+        return etcdClient.leaseManager.createOrGetLease(0, 20, true, 5000)
+                .retryWhen(reactor.util.retry.Retry.withThrowable(retry)).flatMap {
             return@flatMap mono(context = serializeExecutor.asCoroutineDispatcher()) {
                 try {
                     createSelf(it)
                 }catch (ex : Exception) {
 
                     //TODO maybe should just casuse whole lease failed, and get lease again.
-                    log.error("create self failed", ex)
+                    log.error(ex) { "create self failed" }
                 }
                 it
             }
@@ -252,7 +257,7 @@ class Cluster(val clusterConfig: ClusterConfig, val clusterProperty: ClusterProp
 
     private suspend fun createSelf(info: LeaseManager.LeaseInfo) = coroutineScope {
 
-        log.debug("createSelf")
+        log.debug { "createSelf" }
         self = Node(this@Cluster, this@Cluster.myNodeInfo!!);
         self!!.setSelf(true)
 
@@ -273,7 +278,7 @@ class Cluster(val clusterConfig: ClusterConfig, val clusterProperty: ClusterProp
         if(res.response.kvsCount == 0) {
 
             var result = etcdClient.kvManager.transactPut(KVManager.TransactPut(PutOptions().withKey(clusterProperty.controllerNodeDir).withValue(this@Cluster.myNodeInfo?.toByteString()).withLeaseID(info.response.id)).putIfAbsent()).awaitSingle()
-            log.debug("controller put result:"+result.succeeded)
+            log.debug { "controller put result:"+result.succeeded }
         } else {
 
             mono(context = serializeExecutor.asCoroutineDispatcher())  {
@@ -338,7 +343,7 @@ class Cluster(val clusterConfig: ClusterConfig, val clusterProperty: ClusterProp
                 results[key] = BroadcastResult(res, "")
 
             }catch (ex: Exception ) {
-                log.error("Broadcast error: ${it.storeKey}", ex)
+                log.error(ex) { "Broadcast error: ${it.storeKey}" }
                 results[key] = BroadcastResult("", ex.toString())
             }
         }
@@ -357,7 +362,7 @@ class Cluster(val clusterConfig: ClusterConfig, val clusterProperty: ClusterProp
                 results[key] = BroadcastResult(response?.body.toString(), "")
 
             }catch (ex: Exception) {
-                log.error("Broadcast error: ${it.storeKey}", ex)
+                log.error(ex) { "Broadcast error: ${it.storeKey}" }
                 results[key] =  BroadcastResult("", ex.toString())
             }
 
@@ -387,7 +392,7 @@ class Cluster(val clusterConfig: ClusterConfig, val clusterProperty: ClusterProp
     override fun onApplicationEvent(event: WebServerInitializedEvent) {
         if(event.applicationContext.id!! == "application:management") {
             myNodeInfo = Dist.NodeInfo.newBuilder().setKey(clusterProperty.nodeKey).setName(NetUtils.getHostName()).setAddress(NetUtils.getHostAddress()).setClusterPort(server.port).setWebPort(event.webServer.port).build()
-            log.debug("cluster grpc port: ${server.port}")
+            log.debug { "cluster grpc port: ${server.port}" }
             curLeaseInfo = startNewLease()
 
         }

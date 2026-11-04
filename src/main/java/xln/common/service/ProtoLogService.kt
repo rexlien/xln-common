@@ -49,47 +49,49 @@ class ProtoLogService(val storageService: StorageService) : ClusterService , Roc
     }
 
     fun iterateLog(consumer: BiConsumer<String?, Any?>) {
-        val iterator = rocksDBStore.iterator()
-        iterator.seekToFirst()
-        while (iterator.isValid) {
-            var any: Any? = null
-            try {
-                any = Any.parseFrom(iterator.value())
-            } catch (ex: InvalidProtocolBufferException) {
+        rocksDBStore.iterator().use { iterator ->
+            iterator.seekToFirst()
+            while (iterator.isValid) {
+                var any: Any? = null
+                try {
+                    any = Any.parseFrom(iterator.value())
+                } catch (ex: InvalidProtocolBufferException) {
+                }
+                if (any != null) {
+                    consumer.accept(String(iterator.key()), any)
+                }
+                iterator.next()
             }
-            if (any != null) {
-                consumer.accept(String(iterator.key()), any)
-            }
-            iterator.next()
         }
     }
 
     fun iterateLog(consumer: BiConsumer<String?, Any?>, startTime: Long, endTime: Long) {
-        val iterator = rocksDBStore.iterator()
-        val searchKey = "$startTime"
-        val endKey = "${endTime + 1}".toByteArray()
-        iterator.seekForPrev(searchKey.toByteArray())
-        //skip previous one
-        if(iterator.isValid) {
-            iterator.next()
-        } else {
-            iterator.seekToFirst()
-        }
-
-        while (iterator.isValid) {
-            var any: Any? = null
-            if(Arrays.compare(iterator.key(), endKey) >= 0) {
-                break
+        rocksDBStore.iterator().use { iterator ->
+            val searchKey = "$startTime"
+            val endKey = "${endTime + 1}".toByteArray()
+            iterator.seekForPrev(searchKey.toByteArray())
+            //skip previous one
+            if(iterator.isValid) {
+                iterator.next()
+            } else {
+                iterator.seekToFirst()
             }
 
-            try {
-                any = Any.parseFrom(iterator.value())
-            } catch (ex: InvalidProtocolBufferException) {
+            while (iterator.isValid) {
+                var any: Any? = null
+                if(Arrays.compare(iterator.key(), endKey) >= 0) {
+                    break
+                }
+
+                try {
+                    any = Any.parseFrom(iterator.value())
+                } catch (ex: InvalidProtocolBufferException) {
+                }
+                if (any != null) {
+                    consumer.accept(String(iterator.key()), any)
+                }
+                iterator.next()
             }
-            if (any != null) {
-                consumer.accept(String(iterator.key()), any)
-            }
-            iterator.next()
         }
     }
 

@@ -1,19 +1,17 @@
 package xln.common.serializer;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.jsontype.TypeSerializer;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.jsontype.TypeSerializer;
 import com.google.gson.Gson;
 
-import java.io.IOException;
-
-public class ObjectSerializer extends JsonSerializer<Object> {
+public class ObjectSerializer extends ValueSerializer<Object> {
 
 
     @Override
-    public void serialize(Object value, JsonGenerator gen, SerializerProvider serializers) throws IOException {
+    public void serialize(Object value, JsonGenerator gen, SerializationContext serializers) throws JacksonException {
 
         var gson = new Gson();
 
@@ -26,7 +24,7 @@ public class ObjectSerializer extends JsonSerializer<Object> {
     }
 
     @Override
-    public void serializeWithType(Object value, JsonGenerator gen, SerializerProvider serializers, TypeSerializer typeSer) throws IOException {
+    public void serializeWithType(Object value, JsonGenerator gen, SerializationContext serializers, TypeSerializer typeSer) throws JacksonException {
         this.serialize(value, gen, serializers);
     }
 

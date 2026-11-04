@@ -50,10 +50,6 @@ class XLNSemaphore(commandExecutor: CommandAsyncExecutor?, name: String?) : Redi
 
     private val commandExecutor: CommandAsyncExecutor = commandExecutor!!
 
-    private fun getChannelName(): String {
-        return getChannelName(getName())
-    }
-
     private val timeoutName: String = RedissonObject.suffixName(name, "timeout")
     private val nonExpirableTimeout = 922337203685477L
 /*

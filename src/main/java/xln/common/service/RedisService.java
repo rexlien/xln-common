@@ -37,12 +37,13 @@ import xln.common.config.ServiceConfig;
 import xln.common.serializer.GenericJackson2JsonRedisSerializer;
 import xln.common.serializer.ProtoRedisSerializer;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.PreDestroy;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -184,7 +185,7 @@ public class RedisService {
                         singleConfig.setAddress(uri);
                     }
                     singleConfig.setPassword(kv.getValue().getPassword());
-                    clientSet.redisson = Redisson.createReactive(config);
+                    clientSet.redisson = Redisson.create(config).reactive();
                 }
                 redisClientSets.put(kv.getKey(),clientSet);
             }
@@ -202,7 +203,7 @@ public class RedisService {
                         clusterConfig.addNodeAddress(uri);
                     }
                     clusterConfig.setPassword(kv.getValue().getPassword());
-                    clientSet.redisson = Redisson.createReactive(config);
+                    clientSet.redisson = Redisson.create(config).reactive();
                 }
                 redisClientSets.put(kv.getKey(), clientSet);
 
@@ -226,14 +227,42 @@ public class RedisService {
 
     @PreDestroy
     private void destroy() {
-        for(Map.Entry<String, RedisClientSet> kv : redisClientSets.entrySet()) {
-            if(kv.getValue().getRedisson() != null) {
-                kv.getValue().getRedisson().shutdown();
+        List<Exception> failures = new ArrayList<>();
+        for (RedisMessageListenerContainer listener : messageListenerContainers.values()) {
+            try {
+                listener.stop();
+            } catch (Exception failure) {
+                failures.add(failure);
+            }
+            try {
+                listener.destroy();
+            } catch (Exception failure) {
+                failures.add(failure);
             }
         }
 
-        for(Map.Entry<String, LettuceConnectionFactory> kv : connectionFactories.entrySet()) {
-            kv.getValue().destroy();
+        for (RedisClientSet clients : redisClientSets.values()) {
+            if (clients.getRedisson() != null) {
+                try {
+                    clients.getRedisson().shutdown();
+                } catch (Exception failure) {
+                    failures.add(failure);
+                }
+            }
+        }
+
+        for (LettuceConnectionFactory factory : connectionFactories.values()) {
+            try {
+                factory.destroy();
+            } catch (Exception failure) {
+                failures.add(failure);
+            }
+        }
+        if (!failures.isEmpty()) {
+            IllegalStateException failure = new IllegalStateException(
+                    "Failed to destroy owned Redis resources", failures.get(0));
+            failures.stream().skip(1).forEach(failure::addSuppressed);
+            throw failure;
         }
     }
 

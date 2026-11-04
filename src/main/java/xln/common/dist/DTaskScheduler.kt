@@ -3,7 +3,7 @@ package xln.common.dist
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import mu.KotlinLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import mvccpb.Kv
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
@@ -14,7 +14,7 @@ import xln.common.service.SchedulerService
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedDeque
-import javax.annotation.PreDestroy
+import jakarta.annotation.PreDestroy
 
 private val log = KotlinLogging.logger {}
 
@@ -127,7 +127,7 @@ class DTaskScheduler(
 
                         //this should only happen when removed by event triggered externally
                         if(taskSchedulerMap.containsKey(event.key)) {
-                            log.debug("actively remove task: ${event.key}")
+                            log.debug { "actively remove task: ${event.key}" }
                             taskSchedulerMap.versionRemove(event.key, event.versionTask)
                             handlers.forEach {
                                 it.handleEnd(event.versionTask.value)
@@ -151,13 +151,13 @@ class DTaskScheduler(
                                     shouldDeleteTask = true
                                 }
                             } catch (ex: Exception) {
-                                log.error("DTask handle error", ex)
+                                log.error(ex) { "DTask handle error" }
                             }
                         }
                         if(shouldDeleteTask) {
                             taskSchedulerMap.versionRemove(t, u)
                             dTaskService.versionDeleteTask(serviceInfo.first, serviceInfo.second, u)
-                            log.debug("task: $t safely deleted")
+                            log.debug { "task: $t safely deleted" }
                         }
                     }
                 }

@@ -1,8 +1,15 @@
 package xln.common.grpc
 
 
-import com.fasterxml.jackson.databind.ObjectMapper
-import com.fasterxml.jackson.databind.module.SimpleModule
+import tools.jackson.databind.BeanDescription
+import tools.jackson.databind.DeserializationConfig
+import tools.jackson.databind.ObjectMapper
+import tools.jackson.databind.ValueDeserializer
+import tools.jackson.databind.deser.ValueDeserializerModifier
+import tools.jackson.databind.deser.bean.BeanDeserializerBase
+import tools.jackson.databind.deser.impl.UnsupportedTypeDeserializer
+import tools.jackson.databind.json.JsonMapper
+import tools.jackson.databind.module.SimpleModule
 import com.google.protobuf.Descriptors
 import com.google.protobuf.Message
 import com.google.protobuf.util.JsonFormat.TypeRegistry
@@ -52,8 +59,21 @@ class ProtobufService(private val protobufConfigAwares: List<ProtobufConfigAware
         module.addDeserializer(com.google.protobuf.Any::class.java, JacksonProtoAnyDeserializer(protobufRegistry))
         module.addSerializer(com.google.protobuf.Message::class.java, JacksonProtoMessageSerializer(protobufRegistry))
         module.addDeserializer(com.google.protobuf.Message::class.java, JacksonProtoMessageDeserializer(protobufRegistry))
-        objMapper.registerModule(module)
-        return objMapper
+        module.setDeserializerModifier(object : ValueDeserializerModifier() {
+            override fun modifyDeserializer(config: DeserializationConfig, beanDescRef: BeanDescription.Supplier,
+                                            deserializer: ValueDeserializer<*>): ValueDeserializer<*> {
+                val type = beanDescRef.type
+                // Protobuf fields are not writable POJO properties: the fallback can silently return an empty message.
+                if (type.isConcrete && type.isTypeOrSubTypeOf(Message::class.java)
+                    && !type.isTypeOrSubTypeOf(com.google.protobuf.Any::class.java)
+                    && deserializer is BeanDeserializerBase) {
+                    return UnsupportedTypeDeserializer(type,
+                        "Unsupported concrete protobuf message ${type.rawClass.name}; read as com.google.protobuf.Message")
+                }
+                return deserializer
+            }
+        })
+        return objMapper.rebuild<JsonMapper, JsonMapper.Builder>().addModule(module).build()
     }
 
     fun toJson(message: Message) : String {

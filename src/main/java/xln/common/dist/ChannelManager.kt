@@ -17,7 +17,7 @@ import kotlinx.coroutines.future.await
 import kotlinx.coroutines.reactive.awaitSingle
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Semaphore
-import mu.KotlinLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.slf4j.LoggerFactory
 import reactor.core.publisher.Mono
 import xln.common.config.ClusterConfig
@@ -43,7 +43,7 @@ class ChannelManager {
         val nodeInfo = node.info?:return
         val storeKey = node.storeKey?:return
 
-        log.debug("${node.storeKey} opened")
+        log.debug { "${node.storeKey} opened" }
         val newChannel = ManagedChannelBuilder.forAddress(nodeInfo.address, nodeInfo.clusterPort).usePlaintext().build()
         clusterChannels[storeKey] = newChannel
 
@@ -59,7 +59,7 @@ class ChannelManager {
         val key = node.storeKey
         val channel = clusterChannels[key]?:return
 
-        log.debug("${node.storeKey} closed")
+        log.debug { "${node.storeKey} closed" }
         grpcReflection.cleanReflection(channel)
         clusterChannels.remove(key)
         channel.shutdown()
@@ -69,7 +69,7 @@ class ChannelManager {
 
     fun cleanChannel() {
 
-        log.debug("clean channels")
+        log.debug { "clean channels" }
         clusterChannels.forEach {
             grpcReflection.cleanReflection(it.value)
             it.value.shutdown()

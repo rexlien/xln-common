@@ -1,0 +1,387 @@
+{
+  "artifacts": {
+    "historicalCompiler": [
+      {
+        "classifier": null,
+        "coordinate": "net.java.dev.jna:jna:5.6.0",
+        "file": "net.java.dev.jna-jna-5.6.0.jar",
+        "sha256": "5557e235a8aa2f9766d5dc609d67948f2a8832c2d796cea9ef1d6cbe0b3b7eaf"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.jetbrains.intellij.deps:trove4j:1.0.20200330",
+        "file": "org.jetbrains.intellij.deps-trove4j-1.0.20200330.jar",
+        "sha256": "c5fd725bffab51846bf3c77db1383c60aaaebfe1b7fe2f00d23fe1b7df0a439d"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.jetbrains.kotlin:kotlin-compiler-embeddable:1.6.21",
+        "file": "org.jetbrains.kotlin-kotlin-compiler-embeddable-1.6.21.jar",
+        "sha256": "5f96503cd822aa6c20eda6c716a553c414d800ed0c6e7d655fa1b1fbfd4fec2b"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.jetbrains.kotlin:kotlin-daemon-embeddable:1.6.21",
+        "file": "org.jetbrains.kotlin-kotlin-daemon-embeddable-1.6.21.jar",
+        "sha256": "51c3ec1c32c36d6570d83142eafe2a242934f165f0b78c3861376905f90f2e12"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.jetbrains.kotlin:kotlin-reflect:1.6.21",
+        "file": "org.jetbrains.kotlin-kotlin-reflect-1.6.21.jar",
+        "sha256": "1e1f57209f7238c3fd1735a1b9339a56565507dca249f8371bf59d91f601aeaa"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.jetbrains.kotlin:kotlin-script-runtime:1.6.21",
+        "file": "org.jetbrains.kotlin-kotlin-script-runtime-1.6.21.jar",
+        "sha256": "606c34a7e6e8e439e9208765e7d75b1dbcf80f38353f3e29bb27456d7b371171"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.jetbrains.kotlin:kotlin-stdlib-common:1.6.21",
+        "file": "org.jetbrains.kotlin-kotlin-stdlib-common-1.6.21.jar",
+        "sha256": "183bec59cd9f3a14957b190e8c879cf1194bd1f106b0a7b6e1cbb8790d242363"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.jetbrains.kotlin:kotlin-stdlib:1.6.21",
+        "file": "org.jetbrains.kotlin-kotlin-stdlib-1.6.21.jar",
+        "sha256": "739c526672bb337573b28f63afa8306eb088b0c3a0967f56d6c89f4a3012a492"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.jetbrains:annotations:13.0",
+        "file": "org.jetbrains-annotations-13.0.jar",
+        "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+      }
+    ],
+    "historicalLombok": [
+      {
+        "classifier": null,
+        "coordinate": "org.projectlombok:lombok:1.18.22",
+        "file": "org.projectlombok-lombok-1.18.22.jar",
+        "sha256": "ecef1581411d7a82cc04281667ee0bac5d7c0a5aae74cfc38430396c91c31831"
+      }
+    ],
+    "historicalProtoc": [
+      {
+        "classifier": "osx-aarch_64",
+        "coordinate": "com.google.protobuf:protoc:3.25.1",
+        "file": "com.google.protobuf-protoc-3.25.1-osx-aarch_64.exe",
+        "sha256": "b6ed65c0d20a9ab88ec6995644f747d557cb9a087eab0152fef5367c34645dc3"
+      }
+    ],
+    "historicalRuntime": [
+      {
+        "classifier": null,
+        "coordinate": "com.fasterxml.jackson.core:jackson-annotations:2.11.4",
+        "file": "com.fasterxml.jackson.core-jackson-annotations-2.11.4.jar",
+        "sha256": "2ab76f64048673675f26ddd1008a32889855d8a126273edae2aeee516785a1ec"
+      },
+      {
+        "classifier": null,
+        "coordinate": "com.fasterxml.jackson.core:jackson-core:2.11.4",
+        "file": "com.fasterxml.jackson.core-jackson-core-2.11.4.jar",
+        "sha256": "e1dda269f16f3be00578f3a46c754f098245c7a480b86e07030b6ee7087ee1f1"
+      },
+      {
+        "classifier": null,
+        "coordinate": "com.fasterxml.jackson.core:jackson-databind:2.11.4",
+        "file": "com.fasterxml.jackson.core-jackson-databind-2.11.4.jar",
+        "sha256": "dc64fa3907bd299f29ad6116169e583333d04404b23a0f81ed679afa8e2a2ee8"
+      },
+      {
+        "classifier": null,
+        "coordinate": "com.fasterxml.jackson.module:jackson-module-kotlin:2.11.4",
+        "file": "com.fasterxml.jackson.module-jackson-module-kotlin-2.11.4.jar",
+        "sha256": "4e9f9eea41745edf45e8555e0a70742a2b769dea3225585a21ba8f9b09b165bd"
+      },
+      {
+        "classifier": null,
+        "coordinate": "com.fasterxml.jackson.module:jackson-module-paranamer:2.11.4",
+        "file": "com.fasterxml.jackson.module-jackson-module-paranamer-2.11.4.jar",
+        "sha256": "45f1e93cd304c4d0e6b744875b03f40c9db9ed773e6c68168664c7cad2e23267"
+      },
+      {
+        "classifier": null,
+        "coordinate": "com.fasterxml.jackson.module:jackson-module-scala_2.12:2.11.4",
+        "file": "com.fasterxml.jackson.module-jackson-module-scala_2.12-2.11.4.jar",
+        "sha256": "eba4cdf2f4b8b4c821674dc3abeaf5b3fe5fbcd857f0aad3c5766a1e456eddb2"
+      },
+      {
+        "classifier": null,
+        "coordinate": "com.google.code.findbugs:jsr305:3.0.2",
+        "file": "com.google.code.findbugs-jsr305-3.0.2.jar",
+        "sha256": "766ad2a0783f2687962c8ad74ceecc38a28b9f72a2d085ee438b7813e928d0c7"
+      },
+      {
+        "classifier": null,
+        "coordinate": "com.google.code.gson:gson:2.8.9",
+        "file": "com.google.code.gson-gson-2.8.9.jar",
+        "sha256": "d3999291855de495c94c743761b8ab5176cfeabe281a5ab0d8e8d45326fd703e"
+      },
+      {
+        "classifier": null,
+        "coordinate": "com.google.errorprone:error_prone_annotations:2.18.0",
+        "file": "com.google.errorprone-error_prone_annotations-2.18.0.jar",
+        "sha256": "9e6814cb71816988a4fd1b07a993a8f21bb7058d522c162b1de849e19bea54ae"
+      },
+      {
+        "classifier": null,
+        "coordinate": "com.google.guava:failureaccess:1.0.1",
+        "file": "com.google.guava-failureaccess-1.0.1.jar",
+        "sha256": "a171ee4c734dd2da837e4b16be9df4661afab72a41adaf31eb84dfdaf936ca26"
+      },
+      {
+        "classifier": null,
+        "coordinate": "com.google.guava:guava:32.0.1-jre",
+        "file": "com.google.guava-guava-32.0.1-jre.jar",
+        "sha256": "bd7fa227591fb8509677d0d1122cf95158f3b8a9f45653f58281d879f6dc48c5"
+      },
+      {
+        "classifier": null,
+        "coordinate": "com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava",
+        "file": "com.google.guava-listenablefuture-9999.0-empty-to-avoid-conflict-with-guava.jar",
+        "sha256": "b372a037d4230aa57fbeffdef30fd6123f9c0c2db85d0aced00c91b974f33f99"
+      },
+      {
+        "classifier": null,
+        "coordinate": "com.google.j2objc:j2objc-annotations:2.8",
+        "file": "com.google.j2objc-j2objc-annotations-2.8.jar",
+        "sha256": "f02a95fa1a5e95edb3ed859fd0fb7df709d121a35290eff8b74dce2ab7f4d6ed"
+      },
+      {
+        "classifier": null,
+        "coordinate": "com.google.protobuf:protobuf-java-util:3.25.1",
+        "file": "com.google.protobuf-protobuf-java-util-3.25.1.jar",
+        "sha256": "faf398ad0fe8c5a7d867f76d322e2e71bb31898fe86ec3223f787a6ed6fb4622"
+      },
+      {
+        "classifier": null,
+        "coordinate": "com.google.protobuf:protobuf-java:3.25.1",
+        "file": "com.google.protobuf-protobuf-java-3.25.1.jar",
+        "sha256": "48a8e58a1a8f82eff141a7a388d38dfe77d7a48d5e57c9066ee37f19147e20df"
+      },
+      {
+        "classifier": null,
+        "coordinate": "com.thoughtworks.paranamer:paranamer:2.8",
+        "file": "com.thoughtworks.paranamer-paranamer-2.8.jar",
+        "sha256": "688cb118a6021d819138e855208c956031688be4b47a24bb615becc63acedf07"
+      },
+      {
+        "classifier": null,
+        "coordinate": "io.github.microutils:kotlin-logging:1.12.0",
+        "file": "io.github.microutils-kotlin-logging-1.12.0.jar",
+        "sha256": "7fd94c6825878532b613e4e4c3bb108421db5061db2d622ecd5d8d716505c593"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.checkerframework:checker-qual:3.33.0",
+        "file": "org.checkerframework-checker-qual-3.33.0.jar",
+        "sha256": "e316255bbfcd9fe50d165314b85abb2b33cb2a66a93c491db648e498a82c2de1"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.jetbrains.kotlin:kotlin-reflect:1.6.21",
+        "file": "org.jetbrains.kotlin-kotlin-reflect-1.6.21.jar",
+        "sha256": "1e1f57209f7238c3fd1735a1b9339a56565507dca249f8371bf59d91f601aeaa"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.jetbrains.kotlin:kotlin-stdlib-common:1.6.21",
+        "file": "org.jetbrains.kotlin-kotlin-stdlib-common-1.6.21.jar",
+        "sha256": "183bec59cd9f3a14957b190e8c879cf1194bd1f106b0a7b6e1cbb8790d242363"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.6.21",
+        "file": "org.jetbrains.kotlin-kotlin-stdlib-jdk7-1.6.21.jar",
+        "sha256": "f1b0634dbb94172038463020bb2dd45ca26849f8ce29d625acb0f1569d11dbee"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.6.21",
+        "file": "org.jetbrains.kotlin-kotlin-stdlib-jdk8-1.6.21.jar",
+        "sha256": "dab45489b47736d59fce44b80676f1947a9b6bcab10fd60e878a83bd82a6954c"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.jetbrains.kotlin:kotlin-stdlib:1.6.21",
+        "file": "org.jetbrains.kotlin-kotlin-stdlib-1.6.21.jar",
+        "sha256": "739c526672bb337573b28f63afa8306eb088b0c3a0967f56d6c89f4a3012a492"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.jetbrains:annotations:13.0",
+        "file": "org.jetbrains-annotations-13.0.jar",
+        "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.scala-lang:scala-library:2.12.15",
+        "file": "org.scala-lang-scala-library-2.12.15.jar",
+        "sha256": "e518bb640e2175de5cb1f8e326679b8d975376221f1b547757de429bbf4563f0"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.scala-lang:scala-reflect:2.12.15",
+        "file": "org.scala-lang-scala-reflect-2.12.15.jar",
+        "sha256": "d5a21ab16b35dbe1fa9f50267d3c198d4797084a61557874ca53c85f15747e48"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.slf4j:slf4j-api:1.7.26",
+        "file": "org.slf4j-slf4j-api-1.7.26.jar",
+        "sha256": "6d9e5b86cfd1dd44c676899285b5bb4fa0d371cf583e8164f9c8a0366553242b"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.springframework.data:spring-data-commons:2.4.8",
+        "file": "org.springframework.data-spring-data-commons-2.4.8.jar",
+        "sha256": "55576e29b2e9bd2f9477290a876e6b12f58f0b7103df03df022ec8cf06cb471f"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.springframework.data:spring-data-keyvalue:2.4.8",
+        "file": "org.springframework.data-spring-data-keyvalue-2.4.8.jar",
+        "sha256": "1ac84274a689e1f4ddd2e82b9c191bea9d4e8f7b904a83a3143cf40feb6112e6"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.springframework.data:spring-data-redis:2.4.8",
+        "file": "org.springframework.data-spring-data-redis-2.4.8.jar",
+        "sha256": "3d95c3cad7a7cdc4526f10dfb0ee4ed861e108b3b36f8a8b316f2f24f3412aba"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.springframework:spring-aop:5.3.8",
+        "file": "org.springframework-spring-aop-5.3.8.jar",
+        "sha256": "64d485b9eccd23c085c872c2a4fec7b04c4073f49c914077d8c4cd0a343ee999"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.springframework:spring-beans:5.3.8",
+        "file": "org.springframework-spring-beans-5.3.8.jar",
+        "sha256": "fbb626312a695294b537150034f7e9fc5563908e02903b8c617d06df60e00380"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.springframework:spring-context-support:5.3.6",
+        "file": "org.springframework-spring-context-support-5.3.6.jar",
+        "sha256": "789ab2e5c3e842824e049146810c3370a9b5a109fb02978614498695fead15ce"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.springframework:spring-context:5.3.8",
+        "file": "org.springframework-spring-context-5.3.8.jar",
+        "sha256": "6fad3f97e8e1e18629bed235c7c1fd21e63ee65718db00c1196d812442fce39f"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.springframework:spring-core:5.3.8",
+        "file": "org.springframework-spring-core-5.3.8.jar",
+        "sha256": "e885e8c40baf7cf34d2cf34568da675bb552e62beab57c208df13bf3c782a125"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.springframework:spring-expression:5.3.8",
+        "file": "org.springframework-spring-expression-5.3.8.jar",
+        "sha256": "5c344c8a7dccc26cb1332f0be8ee1780cab53eb6c98c798909868de966372ad2"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.springframework:spring-jcl:5.3.8",
+        "file": "org.springframework-spring-jcl-5.3.8.jar",
+        "sha256": "a22a2c61c50833d74285b1ade38612301fd3a144e6e9a3c54068feb7f62a7efa"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.springframework:spring-oxm:5.3.6",
+        "file": "org.springframework-spring-oxm-5.3.6.jar",
+        "sha256": "90c295b6a28190216c6b811acf60e6e9a37717fd169acab2a6351c99ba682a30"
+      },
+      {
+        "classifier": null,
+        "coordinate": "org.springframework:spring-tx:5.3.6",
+        "file": "org.springframework-spring-tx-5.3.6.jar",
+        "sha256": "b8234d634a0f2eba397b3b3ba6f28cf889b7ed97d58e3e62edca387014b36080"
+      }
+    ]
+  },
+  "buildSrcCommit": "79260bc4d998605a1397abd8b8b51dd3fb0c2863",
+  "generatedApiSha256": "002c8474411f44175a13b260b573204cda1de141d09b4f9ec170d0e3ca1ad77e",
+  "helperSources": {
+    "HistoricalScalarGsonBaseline.java": "9b0cdc9fd5d8da38a7431865f2055647fb51bdc4462698f4e0ecd9d830df2dd1",
+    "historical-dependencies.gradle": "392e422ff97e07d21d7ac599333b7c46f4c2393b1827864597d0591dbf51f575",
+    "run-historical-baseline.py": "e9032ce95ecaf558631d4a9bea5fa57ace8ea001ca44da52aae780f246215f74",
+    "scalar-gson/GenericJacksonRedisSerializerTest.java": "2667588e06e8ebcaa7bb6a82adc5eb9d1f5f900e4ae0c353fe0aeb1610a9e87e",
+    "scalar-gson/ObjectSerializerBridgeTest.java": "7e134cd3feda6b95135631775a2ca32ef8e19d9b3e7f28480a8d39a85be5b56e"
+  },
+  "historicalDeclarations": {
+    "kotlinPlugin": "1.6.21",
+    "lombok": "1.18.22",
+    "protobuf": "3.25.1",
+    "scala": "2.12.15"
+  },
+  "host": "macOS-15.6-arm64-arm-64bit-Mach-O",
+  "originalSources": {
+    "buildSrc/common-gradle/common.gradle": "d4aff560524c5edd7adf59b4b3a6c207ab9b61ac4e00572cef7db2c6272b7569",
+    "buildSrc/common-gradle/deps.gradle": "67f13592566a30e420e046eba060561d37c21d03435d8db69dc5ad11fe014db0",
+    "src/main/java/xln/common/grpc/ProtobufConfig.kt": "0c31bf90f0b5781346d8e34745e73c07f2da2312495f470ce1d3717b3bd2ced1",
+    "src/main/java/xln/common/serializer/GenericJackson2JsonRedisSerializer.java": "f272384ceb505baf95ec2dd5e5215a91e2bf3d3fd8a4ecf12faf7dba8582c9b3",
+    "src/main/java/xln/common/serializer/GenericJackson2JsonRedisSerializerV2.java": "2d9d9618ad61892c78ee42905eb650776ea140f619d1dd4c93710d2e1c48beca",
+    "src/main/java/xln/common/serializer/JacksonProtoMessageDeserializer.java": "97055b69ed8a83a3e8a30cf91f6b4906969c090b4380d132e7f6c69894b8c96f",
+    "src/main/java/xln/common/serializer/JacksonProtoMessageSerializer.java": "09e08ade23c19cb09615d51bd41fd387d81ff53042e5d8e0dc5243d03776f31d",
+    "src/main/java/xln/common/serializer/JacksonProtoSerde.kt": "2e43f337bee7a5116a3aa1a7f5b9b1e67ce5fb62d945ea7f7af97888a5eb4448",
+    "src/main/java/xln/common/serializer/ObjectDeserializer.java": "adf98285b0b44c4ab5b7168ece9b2676e0fe579274ec8ea66b83a26ea2d6bc88",
+    "src/main/java/xln/common/serializer/ObjectSerializer.java": "a2dbc1210f1664efdc569c0feb669862f589b2be1ee871811c9fcf1c942253fb",
+    "src/main/java/xln/common/serializer/ProtoRedisSerializer.java": "030472bc6717a7759b1a3e53279218313a7056b9deab9788d5da534d2dd87778",
+    "src/main/java/xln/common/serializer/Utils.java": "a9ef947ad405933f0e36e92d9ef6bd2f66b1a149d512c9e94c5567288bafdfb8",
+    "src/main/java/xln/common/utils/ProtoUtils.java": "3ffbeb07d477f0215ed99a4245fcb93e84c43b6cf94fe97c5769580bd5e7f91e",
+    "src/main/proto/xln/common/api.proto": "7af3daa675244f0057056eaa3b30c337e3369ac00eeb5a9cc8e16aeaea317740",
+    "xln-common/settings.gradle": "fa7ce788464728bd9606bbc930b057cfdbd72ef491efc465312cae99adf96300"
+  },
+  "runtime": {
+    "gsonPackageVersion": null,
+    "jacksonCore": "2.11.4",
+    "jacksonDatabind": "2.11.4",
+    "jacksonKotlin": "2.11.4",
+    "jacksonScala": "2.11.4",
+    "kotlinStdlib": "1.6.21",
+    "loadedOrigins": {
+      "gson": {
+        "artifactFile": "com.google.code.gson-gson-2.8.9.jar",
+        "className": "com.google.gson.Gson",
+        "packageVersion": null,
+        "sha256": "d3999291855de495c94c743761b8ab5176cfeabe281a5ab0d8e8d45326fd703e"
+      },
+      "kotlinReflect": {
+        "artifactFile": "org.jetbrains.kotlin-kotlin-reflect-1.6.21.jar",
+        "className": "kotlin.reflect.jvm.internal.KClassImpl",
+        "packageVersion": "1.6.21-release-334(1.6.21)",
+        "sha256": "1e1f57209f7238c3fd1735a1b9339a56565507dca249f8371bf59d91f601aeaa"
+      },
+      "kotlinStdlib": {
+        "artifactFile": "org.jetbrains.kotlin-kotlin-stdlib-1.6.21.jar",
+        "className": "kotlin.KotlinVersion",
+        "packageVersion": "1.6.21-release-334(1.6.21)",
+        "sha256": "739c526672bb337573b28f63afa8306eb088b0c3a0967f56d6c89f4a3012a492"
+      },
+      "protobuf": {
+        "artifactFile": "com.google.protobuf-protobuf-java-3.25.1.jar",
+        "className": "com.google.protobuf.Any",
+        "packageVersion": null,
+        "sha256": "48a8e58a1a8f82eff141a7a388d38dfe77d7a48d5e57c9066ee37f19147e20df"
+      }
+    },
+    "protobufPackageVersion": null,
+    "scalaLibrary": "2.12.15",
+    "springContext": "5.3.8"
+  },
+  "selectedRuntimeIsNewlyObservedIsolatedSubset": true,
+  "startedUtc": "2026-11-03T06:35:18.438135+00:00",
+  "suite": "scalar-gson",
+  "verifiedOriginalReader": true,
+  "xlnCommit": "7de92a7105e4e6f08abe5dfd976eaaf49511a3a8"
+}

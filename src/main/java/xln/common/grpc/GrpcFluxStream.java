@@ -111,7 +111,13 @@ public abstract class GrpcFluxStream<V, R> implements StreamObserver<R> {
 
 
     private void notifyConnected() {
+        if (managedChannel.isShutdown()) {
+            return;
+        }
         managedChannel.notifyWhenStateChanged(ConnectivityState.CONNECTING ,  () -> {
+            if (managedChannel.isShutdown()) {
+                return;
+            }
 
             if (this.managedChannel.getState(true) == ConnectivityState.READY) {
                 log.info("Reconnected");
@@ -130,6 +136,9 @@ public abstract class GrpcFluxStream<V, R> implements StreamObserver<R> {
     }
     @Override
     public void onError(Throwable t) {
+        if (managedChannel != null && managedChannel.isShutdown()) {
+            return;
+        }
 
         connectionState = ConnectionState.DISCONNECTED;
         connectionEventFlux.getSink().next(ConnectionEvent.DISCONNECTED);

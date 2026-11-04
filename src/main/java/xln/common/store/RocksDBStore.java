@@ -10,7 +10,7 @@ import org.rocksdb.*;
 @Slf4j
 public class RocksDBStore {
 
-    private static WriteOptions safeWriteOps = new WriteOptions().setSync(true);
+    private WriteOptions safeWriteOps;
 
     private volatile Options options;
     private String path;
@@ -25,16 +25,39 @@ public class RocksDBStore {
         this.path = path;
         this.options = option;
 
+        RocksDB opened = null;
+        WriteOptions writes = null;
         try  {
-            this.rocksDB = RocksDB.open(options, path);
+            opened = RocksDB.open(options, path);
+            writes = new WriteOptions();
+            writes.setSync(true);
+            close();
+            this.rocksDB = opened;
+            this.safeWriteOps = writes;
+            opened = null;
+            writes = null;
         }catch (Exception ex) {
             log.error("", ex);
-
+        } finally {
+            if (opened != null) {
+                opened.close();
+            }
+            if (writes != null) {
+                writes.close();
+            }
         }
     }
 
     public void close() {
-        rocksDB.close();
+        try {
+            if (rocksDB != null) {
+                rocksDB.close();
+            }
+        } finally {
+            if (safeWriteOps != null) {
+                safeWriteOps.close();
+            }
+        }
     }
 
 

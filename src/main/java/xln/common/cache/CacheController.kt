@@ -18,8 +18,8 @@ import xln.common.service.CacheService
 import xln.common.service.RedisService
 import xln.common.service.RedisService.RedisMessagePublisher
 import java.util.function.Consumer
-import javax.annotation.PostConstruct
-import javax.annotation.PreDestroy
+import jakarta.annotation.PostConstruct
+import jakarta.annotation.PreDestroy
 
 @Service
 class CacheController(private val redisService: RedisService, private val cacheService: CacheService, private val cacheConfig: CacheConfig) {
@@ -58,7 +58,7 @@ class CacheController(private val redisService: RedisService, private val cacheS
 
     fun subscribeMessageSrc(consumer: Consumer<Any>?): Disposable? {
         return if (messageListenerContainer != null && messageSrc != null) {
-            messageSrc?.subscribe(consumer)
+            messageSrc?.subscribe(consumer ?: throw NullPointerException("consumer"))
         } else null
     }
 
@@ -74,7 +74,8 @@ class CacheController(private val redisService: RedisService, private val cacheS
             if (cacheConfig.cacheControllerConfig.isSubscriber) {
                 messageListenerContainer = redisService.getMessageListener(cacheConfig.cacheControllerConfig.redisServerName)
                 messageSrc = Flux.create { emitter: FluxSink<Any> ->
-                    messageListenerContainer?.addMessageListener(MessageListener { message, pattern -> //Object object = subRedisTemplate.getValueSerializer().deserialize(message.getBody());
+                    val container = messageListenerContainer
+                    val listener = MessageListener { message, pattern -> //Object object = subRedisTemplate.getValueSerializer().deserialize(message.getBody());
                         val any = subRedisTemplate?.valueSerializer?.deserialize(message.body) as com.google.protobuf.Any
                         //if( instanceof CacheInvalidateTask) {
                         if (any.`is`(CacheTask::class.java)) {
@@ -113,7 +114,13 @@ class CacheController(private val redisService: RedisService, private val cacheS
                         if (any != null) {
                             emitter.next(any)
                         }
-                    }, listOf(PatternTopic(topic)))
+                    }
+                    try {
+                        container?.addMessageListener(listener,
+                            listOf(PatternTopic(requireNotNull(topic) { "Pattern must not be null" })))
+                    } finally {
+                        emitter.onDispose { container?.removeMessageListener(listener) }
+                    }
                 }
                 cacheSubscriber = messageSrc?.subscribe()
             }

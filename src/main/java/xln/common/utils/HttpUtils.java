@@ -156,7 +156,7 @@ public class HttpUtils {
                 }
                 if (body != null && !body.isEmpty()) {
                     //form data when body type is string value map
-                    if(!t.containsKey("Content-Type")) {
+                    if(!t.containsHeader("Content-Type")) {
                         t.add("Content-Type", "application/x-www-form-urlencoded");
                     }
                 }
@@ -193,7 +193,7 @@ public class HttpUtils {
                 }
                 if (body != null && !body.isEmpty()) {
                     //only default to json type when not specified
-                    if(!t.containsKey("Content-Type")) {
+                    if(!t.containsHeader("Content-Type")) {
                         t.add("Content-Type", "application/json");
                     }
                 }

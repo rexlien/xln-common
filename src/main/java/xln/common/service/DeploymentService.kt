@@ -1,7 +1,7 @@
 package xln.common.service
 
 import kotlinx.coroutines.reactive.awaitSingle
-import mu.KotlinLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.http.HttpMethod
 import org.springframework.stereotype.Service
@@ -41,7 +41,7 @@ class DeploymentService(private val etcdClient: EtcdClient, private val deployme
             if (response.succeeded) {
                 ret.add(Pair(it.name, key))
             } else {
-                log.error("register deployment failed")
+                log.error { "register deployment failed" }
             }
         }
         return ret
@@ -55,7 +55,8 @@ class DeploymentService(private val etcdClient: EtcdClient, private val deployme
         val pipelineUrl = "${deploymentConfig.spinnakerConfig.url}/webhooks/webhook/${deployment.pipelineId}"
         val response = HttpUtils.httpCallMonoResponseEntity<Any>(pipelineUrl, null,
                 HttpMethod.POST, Any::class.java, null, SpinnakerRequest(deployment.parametersMap)).awaitSingle()
-        log.info(response.toString())
+        val responseLogMessage = response.toString()
+        log.info { responseLogMessage }
     }
 
     //suspend fun runDeployment

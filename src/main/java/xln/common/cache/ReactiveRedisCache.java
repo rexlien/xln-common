@@ -60,24 +60,24 @@ public class ReactiveRedisCache extends AbstractValueAdaptingCache implements Re
     @Override
     public void put(Object key, Object value) {
 
-        value = preProcessCacheValue(value);
-        if(!isAllowNullValues() && value == null) {
+        Object cacheValue = preProcessCacheValue(value);
+        if(!isAllowNullValues() && cacheValue == null) {
             throw new IllegalArgumentException(String.format(
                     "Cache '%s' does not allow 'null' values. Avoid storing null via '@Cacheable(unless=\"#result == null\")' or configure RedisCache to allow 'null' via RedisCacheConfiguration.",
                     name));
         }
-        template.opsForValue().set((String)key, value, cacheConfig.getTtl()).subscribe();
+        template.opsForValue().set((String)key, cacheValue, cacheConfig.getTtlFunction().getTimeToLive(key, value)).subscribe();
     }
 
     @Override
     public ValueWrapper putIfAbsent(Object key, Object value) {
 
-        value = preProcessCacheValue(value);
+        Object cacheValue = preProcessCacheValue(value);
 
-        if(!isAllowNullValues() && value == null) {
+        if(!isAllowNullValues() && cacheValue == null) {
             return new SimpleValueWrapper(Mono.just(false));
         }
-        Mono<Boolean> res = template.opsForValue().setIfAbsent((String)key, value, cacheConfig.getTtl());
+        Mono<Boolean> res = template.opsForValue().setIfAbsent((String)key, cacheValue, cacheConfig.getTtlFunction().getTimeToLive(key, value));
 
         return new SimpleValueWrapper(res);
     }
@@ -133,7 +133,7 @@ public class ReactiveRedisCache extends AbstractValueAdaptingCache implements Re
         //}
         if(isAllowNullValues()){
             final Object nullableValue = preProcessCacheValue(value);
-            return template.opsForValue().set((String)key, nullableValue, cacheConfig.getTtl()).flatMap((r)->{
+            return template.opsForValue().set((String)key, nullableValue, cacheConfig.getTtlFunction().getTimeToLive(key, value)).flatMap((r)->{
                 //return value no matter successful or fail
                 if(value == null) {
                     return Mono.empty();
@@ -144,7 +144,7 @@ public class ReactiveRedisCache extends AbstractValueAdaptingCache implements Re
             if(value == null) {
                 return Mono.empty();
             } else {
-                return template.opsForValue().set((String)key, value, cacheConfig.getTtl()).map((r)->{
+                return template.opsForValue().set((String)key, value, cacheConfig.getTtlFunction().getTimeToLive(key, value)).map((r)->{
                     //return value no matter successful or fail
                     return value;
                 });

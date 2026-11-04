@@ -1,15 +1,12 @@
 
 pluginManagement {
-    resolutionStrategy {
-        eachPlugin {
-            if (requested.id.id.startsWith("org.springframework.boot"))
-                useVersion("2.4.8")
-            if (requested.id.id.startsWith("com.google.protobuf"))
-                useVersion("0.8.17")
-            if (requested.id.id.startsWith("org.jetbrains.kotlin.jvm"))
-                useVersion("1.6.21")
-
-        }
+    def toolchainVersions = new Properties()
+    file('buildSrc/common-gradle/toolchain.properties').withInputStream { toolchainVersions.load(it) }
+    plugins {
+        id 'org.springframework.boot' version toolchainVersions.getProperty('springBootVersion')
+        id 'com.google.protobuf' version toolchainVersions.getProperty('protobufPluginVersion')
+        id 'org.jetbrains.kotlin.jvm' version toolchainVersions.getProperty('kotlinVersion')
+        id 'io.spring.dependency-management' version toolchainVersions.getProperty('dependencyManagementPluginVersion')
     }
 }
 

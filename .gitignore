@@ -1,8 +1,21 @@
+# Local agent artifacts
+.requirement/
+.skill-out/
+
+# Local Gradle credentials and generated build output
+/gradle.properties
+/.gradle/
+/build/
+/bin/
+/src/test/build/dependency-inventory.json
+
 # Compiled class file
 *.class
 
 # Log file
 *.log
+/src/test/resources/xln/common/storage/rocksdb-6-baseline/LOG
+/src/test/resources/xln/common/storage/rocksdb-6-baseline/LOG.old.*
 
 # BlueJ files
 *.ctxt

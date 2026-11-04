@@ -4,8 +4,7 @@ package xln.common.service;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.Expiry;
 import lombok.extern.slf4j.Slf4j;
-import org.checkerframework.checker.index.qual.NonNegative;
-import org.checkerframework.checker.nullness.qual.NonNull;
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
@@ -22,7 +21,7 @@ import xln.common.config.CacheConfig;
 import xln.common.proto.command.Command;
 import xln.common.serializer.GenericJackson2JsonRedisSerializer;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.time.Duration;
 import java.util.LinkedList;
 import java.util.List;
@@ -107,12 +106,12 @@ public class CacheService {
                             return TimeUnit.MILLISECONDS.toNanos(entry.getValue().getExpireTime());
                         }
                         @Override
-                        public long expireAfterUpdate(@NonNull Object key, @NonNull Object value, long currentTime, @NonNegative long currentDuration) {
+                        public long expireAfterUpdate(@NonNull Object key, @NonNull Object value, long currentTime, long currentDuration) {
                             return currentDuration;
                         }
 
                         @Override
-                        public long expireAfterRead(@NonNull Object key, @NonNull Object value, long currentTime, @NonNegative long currentDuration) {
+                        public long expireAfterRead(@NonNull Object key, @NonNull Object value, long currentTime, long currentDuration) {
                             return currentDuration;
                         }
                     });

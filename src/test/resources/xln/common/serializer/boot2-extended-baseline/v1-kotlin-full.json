@@ -1,0 +1,1 @@
+{"required":"required-value","defaulted":"explicit-label","nullable":null,"nested":["java.util.ArrayList",[{"@class":"java.util.LinkedHashMap","present":"value","nullable":null}]]}

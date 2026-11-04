@@ -1,0 +1,89 @@
+{
+  "runtime" : {
+    "jacksonCore" : "2.11.4",
+    "jacksonDatabind" : "2.11.4",
+    "jacksonKotlin" : "2.11.4",
+    "jacksonScala" : "2.11.4",
+    "kotlinStdlib" : "1.6.21",
+    "scalaLibrary" : "2.12.15",
+    "protobufPackageVersion" : null,
+    "springContext" : "5.3.8",
+    "loadedOrigins" : {
+      "protobuf" : {
+        "className" : "com.google.protobuf.Any",
+        "artifactFile" : "com.google.protobuf-protobuf-java-3.25.1.jar",
+        "sha256" : "48a8e58a1a8f82eff141a7a388d38dfe77d7a48d5e57c9066ee37f19147e20df",
+        "packageVersion" : null
+      },
+      "kotlinStdlib" : {
+        "className" : "kotlin.KotlinVersion",
+        "artifactFile" : "org.jetbrains.kotlin-kotlin-stdlib-1.6.21.jar",
+        "sha256" : "739c526672bb337573b28f63afa8306eb088b0c3a0967f56d6c89f4a3012a492",
+        "packageVersion" : "1.6.21-release-334(1.6.21)"
+      },
+      "kotlinReflect" : {
+        "className" : "kotlin.reflect.jvm.internal.KClassImpl",
+        "artifactFile" : "org.jetbrains.kotlin-kotlin-reflect-1.6.21.jar",
+        "sha256" : "1e1f57209f7238c3fd1735a1b9339a56565507dca249f8371bf59d91f601aeaa",
+        "packageVersion" : "1.6.21-release-334(1.6.21)"
+      }
+    }
+  },
+  "cases" : {
+    "v1Kotlinfull" : "success",
+    "v1Kotlinmissing" : "success",
+    "v1KotlinRequiredNull" : {
+      "status" : "rejected",
+      "exceptionChain" : [ "org.springframework.data.redis.serializer.SerializationException", "com.fasterxml.jackson.module.kotlin.MissingKotlinParameterException" ]
+    },
+    "v1Kotlinunknown" : "success",
+    "v1KotlinGeneric" : {
+      "status" : "rejected",
+      "exceptionChain" : [ "org.springframework.data.redis.serializer.SerializationException", "com.fasterxml.jackson.databind.exc.InvalidTypeIdException" ]
+    },
+    "v1KotlinImmutableListTyped" : {
+      "status" : "rejected",
+      "exceptionChain" : [ "org.springframework.data.redis.serializer.SerializationException", "com.fasterxml.jackson.databind.exc.InvalidDefinitionException" ]
+    },
+    "v2Kotlinfull" : "success",
+    "v2Kotlinmissing" : "success",
+    "v2KotlinRequiredNull" : {
+      "status" : "rejected",
+      "exceptionChain" : [ "org.springframework.data.redis.serializer.SerializationException", "com.fasterxml.jackson.module.kotlin.MissingKotlinParameterException" ]
+    },
+    "v2Kotlinunknown" : "success",
+    "v2KotlinGeneric" : {
+      "status" : "rejected",
+      "exceptionChain" : [ "org.springframework.data.redis.serializer.SerializationException", "com.fasterxml.jackson.databind.exc.InvalidTypeIdException" ]
+    },
+    "v2KotlinImmutableListTyped" : {
+      "resultType" : "xln.common.serializer.HistoricalKotlinSerializerTest$KotlinEnvelope",
+      "semanticValue" : {
+        "required" : "required-value",
+        "defaulted" : "explicit-label",
+        "nullable" : null,
+        "nested" : [ {
+          "present" : "value",
+          "nullable" : null
+        } ]
+      },
+      "status" : "typed-restoration"
+    },
+    "v2ScalaTypedListMapSomeNone" : "success",
+    "v2ScalaCustomGeneric" : "success",
+    "v2ScalaDefaultGeneric" : {
+      "status" : "rejected",
+      "exceptionChain" : [ "org.springframework.data.redis.serializer.SerializationException", "com.fasterxml.jackson.databind.exc.InvalidTypeIdException" ]
+    },
+    "owningProtobufConcreteMessage" : {
+      "status" : "rejected",
+      "exceptionChain" : [ "com.fasterxml.jackson.databind.exc.InvalidDefinitionException" ]
+    },
+    "owningProtobufMessageAnyAndBinary" : "success",
+    "owningProtobufUnknownField" : "success",
+    "unregisteredAnyWrite" : {
+      "status" : "rejected",
+      "exceptionChain" : [ "com.fasterxml.jackson.databind.JsonMappingException", "java.lang.NullPointerException" ]
+    }
+  }
+}

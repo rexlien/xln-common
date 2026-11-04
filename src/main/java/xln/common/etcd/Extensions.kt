@@ -2,11 +2,14 @@ package xln.common.etcd
 
 import com.google.protobuf.ByteString
 import etcdserverpb.Rpc
+import io.grpc.Status
 import kotlinx.coroutines.reactive.awaitSingle
 import kotlinx.coroutines.runBlocking
-import mu.KotlinLogging
+import io.github.oshai.kotlinlogging.KotlinLogging
 import reactor.core.publisher.Mono
+import reactor.util.retry.Retry
 import xln.common.dist.KeyUtils
+import java.time.Duration
 
 private val log = KotlinLogging.logger {}
 
@@ -74,7 +77,7 @@ suspend fun WatchManager.safeWatch(path: String, prefixWatch: Boolean, fullIniti
         try {
             onDisconnected()
         }catch (ex: Exception) {
-            log.error("", ex)
+            log.error(ex) { "" }
         }
     }.setReconnectCB { e, v ->
         if (e == WatchManager.WatchOptions.RewatchEvent.RE_BEFORE_REWATCH) {
@@ -85,13 +88,22 @@ suspend fun WatchManager.safeWatch(path: String, prefixWatch: Boolean, fullIniti
             }
             val response : Rpc.RangeResponse
             runBlocking {
-
-                if(fullInitializeRequest) {
-                    response = client.kvManager.get(KVManager.createRangeRequest(path, 0)).awaitSingle()
-                } else {
-                    response = client.kvManager.get(KVManager.createRangeRequest(path, 1)).awaitSingle()
-                }
-
+                response = Mono.defer {
+                    if(fullInitializeRequest) {
+                        client.kvManager.get(KVManager.createRangeRequest(path, 0))
+                    } else {
+                        client.kvManager.get(KVManager.createRangeRequest(path, 1))
+                    }
+                }.retryWhen(Retry.fixedDelay(Long.MAX_VALUE, Duration.ofMillis(100))
+                    .filter { failure ->
+                        val code = Status.fromThrowable(failure).code
+                        code == Status.Code.UNAVAILABLE || code == Status.Code.DEADLINE_EXCEEDED
+                    }.doBeforeRetry { retry ->
+                        log.warn { "Retrying safe watch $watchID reconnect snapshot after ${Status.fromThrowable(retry.failure()).code}" }
+                    })
+                    .timeout(Duration.ofMillis(client.timeoutMillis))
+                    .doOnError { failure -> log.error(failure) { "Safe watch $watchID reconnect snapshot failed" } }
+                    .awaitSingle()
             }
             beforeStartWatch(response)
             var revision: Long

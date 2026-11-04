@@ -1,29 +1,31 @@
 package xln.common.serializer;
 
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.databind.ser.SerializerFactory;
-import com.fasterxml.jackson.databind.ser.std.StdSerializer;
-import com.fasterxml.jackson.module.kotlin.KotlinModule;
-import com.fasterxml.jackson.module.scala.DefaultScalaModule;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.json.JsonWriteFeature;
+import tools.jackson.databind.DefaultTyping;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.module.SimpleModule;
+import tools.jackson.databind.ser.SerializerFactory;
+import tools.jackson.databind.ser.std.StdSerializer;
+import tools.jackson.module.kotlin.KotlinFeature;
+import tools.jackson.module.kotlin.KotlinModule;
+import tools.jackson.module.scala.DefaultScalaModule;
 import org.springframework.cache.support.NullValue;
 import org.springframework.data.redis.serializer.RedisSerializer;
 import org.springframework.data.redis.serializer.SerializationException;
-import org.springframework.data.redis.serializer.SerializationUtils;
 import org.springframework.lang.Nullable;
 import org.springframework.util.Assert;
 import org.springframework.util.StringUtils;
 
-import java.io.IOException;
-
 
 /**
- *  Mostly copy of origin GenericJackson2JsonRedisSerializer except does not failed on unknown properties
+ * Jackson 3 implementation retaining the historical V2 typing policy and Redis encoding.
  */
 public class GenericJackson2JsonRedisSerializerV2 implements RedisSerializer<Object> {
 
@@ -49,23 +51,22 @@ public class GenericJackson2JsonRedisSerializerV2 implements RedisSerializer<Obj
      */
     public GenericJackson2JsonRedisSerializerV2(@Nullable String classPropertyTypeName) {
 
-        this(new ObjectMapper());
-
-        // simply setting {@code mapper.disable(SerializationFeature.FAIL_ON_EMPTY_BEANS)} does not help here since we need
-        // the type hint embedded for deserialization using the default typing feature.
-        mapper.registerModule(new SimpleModule().addSerializer(new NullValueSerializer(classPropertyTypeName)));
-        mapper.registerModule(new KotlinModule());
-        mapper.registerModule(new DefaultScalaModule());
-
-        if (StringUtils.hasText(classPropertyTypeName)) {
-            //mapper.enableDefaultTypingAsProperty(ObjectMapper.DefaultTyping.NON_FINAL, classPropertyTypeName);
-            mapper.setDefaultTyping(Utils.createJsonCompliantResolverBuilder(ObjectMapper.DefaultTyping.NON_FINAL, classPropertyTypeName));
-        } else {
-            //mapper.enableDefaultTyping(ObjectMapper.DefaultTyping.NON_FINAL, JsonTypeInfo.As.PROPERTY);
-            mapper.setDefaultTyping(Utils.createJsonCompliantResolverBuilder(ObjectMapper.DefaultTyping.OBJECT_AND_NON_CONCRETE, "@class"));
-        }
-        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        //mapper.configure(DeserializationFeature.FAIL_ON_UNRESOLVED_OBJECT_IDS, false);
+        // Preserve the original byte writer, primitive-null coercion and Kotlin module defaults.
+        this(JsonMapper.builder()
+                .disable(JsonWriteFeature.COMBINE_UNICODE_SURROGATES_IN_UTF8)
+                .disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
+                .disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                .addModule(new SimpleModule().addSerializer(new NullValueSerializer(classPropertyTypeName)))
+                .addModule(new KotlinModule.Builder()
+                        .disable(KotlinFeature.StrictNullChecks)
+                        .disable(KotlinFeature.SingletonSupport).build())
+                .addModule(new DefaultScalaModule())
+                .setDefaultTyping(Utils.createJsonCompliantResolverBuilder(
+                        StringUtils.hasText(classPropertyTypeName) ? DefaultTyping.NON_FINAL
+                                : DefaultTyping.OBJECT_AND_NON_CONCRETE,
+                        StringUtils.hasText(classPropertyTypeName) ? classPropertyTypeName : "@class"))
+                .build());
     }
 
     /**
@@ -93,7 +94,7 @@ public class GenericJackson2JsonRedisSerializerV2 implements RedisSerializer<Obj
         }
         try {
             return mapper.writeValueAsBytes(source);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new SerializationException("Could not write JSON: " + e.getMessage(), e);
         }
     }
@@ -137,7 +138,7 @@ public class GenericJackson2JsonRedisSerializerV2 implements RedisSerializer<Obj
      * @author Christoph Strobl
      * @since 1.8
      */
-    private class NullValueSerializer extends StdSerializer<NullValue> {
+    private static class NullValueSerializer extends StdSerializer<NullValue> {
 
         private static final long serialVersionUID = 1999052150548658808L;
         private final String classIdentifier;
@@ -153,14 +154,14 @@ public class GenericJackson2JsonRedisSerializerV2 implements RedisSerializer<Obj
 
         /*
          * (non-Javadoc)
-         * @see com.fasterxml.jackson.databind.ser.std.StdSerializer#serialize(java.lang.Object, com.fasterxml.jackson.core.JsonGenerator, com.fasterxml.jackson.databind.SerializerProvider)
+         * @see StdSerializer#serialize(Object, JsonGenerator, SerializationContext)
          */
         @Override
-        public void serialize(NullValue value, JsonGenerator jgen, SerializerProvider provider)
-                throws IOException {
+        public void serialize(NullValue value, JsonGenerator jgen, SerializationContext provider)
+                throws JacksonException {
 
             jgen.writeStartObject();
-            jgen.writeStringField(classIdentifier, NullValue.class.getName());
+            jgen.writeStringProperty(classIdentifier, NullValue.class.getName());
             jgen.writeEndObject();
         }
     }
