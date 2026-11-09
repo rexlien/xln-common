@@ -62,6 +62,9 @@ gradle.projectsEvaluated {
              'org.ow2.asm:asm-commons': '9.11.1',
              'org.ow2.asm:asm-tree': '9.11.1',
              'org.ow2.asm:asm-util': '9.11.1',
+             'org.apache.httpcomponents:httpclient': '4.5.14',
+             'org.apache.httpcomponents:httpmime': '4.5.14',
+             'org.apache.httpcomponents:httpcore': '4.4.16',
              'org.springframework.boot:spring-boot-starter-test': '4.1.2',
              'jakarta.validation:jakarta.validation-api': '3.1.1',
              'org.apache.kafka:kafka-clients': '4.2.2'].each { module, version ->

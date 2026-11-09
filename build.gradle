@@ -1,5 +1,9 @@
 import groovy.json.JsonSlurper
 
+buildscript {
+    apply from: 'buildSrc/common-gradle/plugin-dependency-management.gradle', to: buildscript
+}
+
 plugins {
     id 'java'
     id "com.google.protobuf"

@@ -885,6 +885,26 @@
         "generatedAccessorRetainsBeanConstructionAndRoundTrip",
         "strictParserRejectsTrailingControlCharacterAndContent"
       ]
+    },
+    {
+      "className": "xln.common.web.config.WebMapperCompatibilityTest",
+      "source": "src/test/kotlin/xln/common/web/config/WebMapperCompatibilityTest.kt",
+      "methods": [
+        "oldJvmDescriptorAndStandaloneFactoryBehaviorRemainAvailable",
+        "bootBacksOffBeforeInstantiationAndCodecsUseTheSingleManagedMapper",
+        "ownedMetadataRefreshesCachedTypesWithoutEagerConstructionOrReplacingDefinitions",
+        "foreignDefinitionsAndBroadOverridesRemainUnmodifiedWhileConcreteOverrideUsesBootInference",
+        "webMapperPreservesProtobufAnyKotlinDefaultsOrderingAndUnicodeWireBehavior",
+        "webMapperPreservesPublicUnannotatedFieldsWhileHidingInternalViewData"
+      ]
+    },
+    {
+      "className": "xln.common.cache.CacheAutoConfigurationCompatibilityTest",
+      "source": "src/test/kotlin/xln/common/cache/CacheAutoConfigurationCompatibilityTest.kt",
+      "methods": [
+        "bootProvidesDefaultManagerWhileSharedNamedResolverRetainsItsOwnedCache",
+        "sharedNamedCaffeineSupportsReactiveProxiesAndSynchronousNativeAccess"
+      ]
     }
   ],
   "integration": [

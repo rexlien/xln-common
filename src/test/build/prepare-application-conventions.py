@@ -28,6 +28,10 @@ rootProject.name = 'shared-application-convention-check'
 build = """
 import org.gradle.api.artifacts.result.UnresolvedDependencyResult
 
+buildscript {
+    apply from: 'buildSrc/common-gradle/plugin-dependency-management.gradle', to: buildscript
+}
+
 plugins {
     id 'java'
     id 'maven-publish'
@@ -61,12 +65,17 @@ def expected = ['com.fasterxml.jackson.core:jackson-annotations': '2.21',
                 'org.ow2.asm:asm-commons': '9.11.1',
                 'org.ow2.asm:asm-tree': '9.11.1',
                 'org.ow2.asm:asm-util': '9.11.1',
+                'org.apache.httpcomponents:httpclient': '4.5.14',
+                'org.apache.httpcomponents:httpmime': '4.5.14',
+                'org.apache.httpcomponents:httpcore': '4.4.16',
                 'org.apache.kafka:kafka-clients': '4.2.2']
 def explicitlyManaged = ['at.yawk.lz4:lz4-java', 'com.github.luben:zstd-jni', 'org.xerial.snappy:snappy-java',
                          'ch.qos.logback:logback-classic', 'ch.qos.logback:logback-core',
                          'net.minidev:json-smart', 'net.minidev:accessors-smart',
                          'org.ow2.asm:asm', 'org.ow2.asm:asm-analysis', 'org.ow2.asm:asm-commons',
-                         'org.ow2.asm:asm-tree', 'org.ow2.asm:asm-util']
+                         'org.ow2.asm:asm-tree', 'org.ow2.asm:asm-util',
+                         'org.apache.httpcomponents:httpclient', 'org.apache.httpcomponents:httpmime',
+                         'org.apache.httpcomponents:httpcore']
 dependencies {
     // Versionless declarations exercise management; Kafka also supplies older native transitives.
     expected.keySet().each { module -> implementation module }
@@ -85,6 +94,15 @@ tasks.register('verifySharedApplicationConvention') {
             if (!condition) throw new GradleException(message)
         }
         expect(project.plugins.hasPlugin('org.springframework.boot'), 'Application must apply Boot plugin')
+        def pluginResult = project.buildscript.configurations.classpath.incoming.resolutionResult
+        expect(pluginResult.allDependencies.findAll { it instanceof UnresolvedDependencyResult }.empty,
+                'Actual plugin classpath must resolve')
+        def plugins = pluginResult.allComponents.collect { it.moduleVersion }.findAll { it != null }
+                .collect { "${it.group}:${it.name}:${it.version}".toString() }
+        ['tools.jackson.core:jackson-core:3.1.8', 'tools.jackson.core:jackson-databind:3.1.8',
+         'com.fasterxml.jackson.core:jackson-annotations:2.21', 'org.apache.commons:commons-lang3:3.20.0'].each { required ->
+            expect(plugins.contains(required), "Actual plugin classpath missing ${required}")
+        }
         def managed = project.dependencyManagement.managedVersions
         expect(managed['org.springframework.boot:spring-boot'] == '4.1.2', 'Canonical Boot 4.1.2 BOM missing')
         expect(managed['org.springframework.boot:spring-boot-starter-test'] == '4.1.2', 'Boot starter-test must remain 4.1.2')
@@ -163,6 +181,7 @@ for name, order in [('common-first', ['common', 'boot']), ('boot-first', ['boot'
         'common-gradle/common.gradle',
         'common-gradle/boot.gradle',
         'common-gradle/dependency-management.gradle',
+        'common-gradle/plugin-dependency-management.gradle',
         'common-gradle/toolchain.properties',
         'src/main/groovy/xln/gradle/Dependency.groovy',
     ]:

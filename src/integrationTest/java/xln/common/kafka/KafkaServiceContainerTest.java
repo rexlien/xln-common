@@ -471,6 +471,14 @@ public class KafkaServiceContainerTest {
             admin.createTopics(List.of(new NewTopic(topic, partitions, (short) 1))).all().get(10, TimeUnit.SECONDS);
             assertEquals(partitions, admin.describeTopics(List.of(topic)).allTopicNames().get(10, TimeUnit.SECONDS)
                     .get(topic).partitions().size());
+            // Topic metadata can precede partition readiness; preserve the producer's zero-retry contract.
+            Map<TopicPartition, OffsetSpec> readiness = new HashMap<>();
+            for (int partition = 0; partition < partitions; partition++) {
+                readiness.put(new TopicPartition(topic, partition), OffsetSpec.latest());
+            }
+            var offsets = admin.listOffsets(readiness).all().get(10, TimeUnit.SECONDS);
+            assertEquals(readiness.keySet(), offsets.keySet());
+            offsets.values().forEach(offset -> assertEquals(0L, offset.offset(), "A new partition must serve its empty log"));
         }
         return topic;
     }

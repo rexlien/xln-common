@@ -118,7 +118,7 @@ public class CacheService {
 
                 }
             }
-            CaffeineCache caffeineCache = new CaffeineCache(entry.getKey(), builder.build());
+            CaffeineCache caffeineCache = new CaffeineCache(entry.getKey(), builder.buildAsync(), true);
             caffeineCacheList.add(caffeineCache);
 
         }
