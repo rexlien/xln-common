@@ -1,9 +1,16 @@
 package xln.common.config;
 
 import lombok.Data;
+import org.bson.Document;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.health.autoconfigure.contributor.ConditionalOnEnabledHealthIndicator;
+import org.springframework.boot.health.contributor.AbstractReactiveHealthIndicator;
+import org.springframework.boot.health.contributor.Health;
+import org.springframework.boot.health.contributor.ReactiveHealthIndicator;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.NestedConfigurationProperty;
 import org.springframework.context.annotation.Bean;
@@ -13,6 +20,8 @@ import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.annotation.Validated;
+import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 import xln.common.annotation.AspectField;
 import xln.common.annotation.AspectGetter;
 import xln.common.annotation.AspectSetter;
@@ -96,5 +105,33 @@ public class MongoConfig {
     @Bean
     public ReactiveMongoTemplate reactiveMongoTemplate(@Autowired MongoService mongoService) {
         return mongoService.getSpringTemplate(ReactiveMongoTemplate.class);
+    }
+
+    // Boot 4's Mongo health auto-configuration requires client beans, while this
+    // configuration owns clients through MongoService and exposes only templates.
+    @Bean
+    @ConditionalOnProperty(prefix = "xln.mongo-config", name = "autoConfigSpringTemplate")
+    @ConditionalOnEnabledHealthIndicator("mongo")
+    @ConditionalOnMissingBean(name = {"mongoHealthIndicator", "mongoHealthContributor"})
+    ReactiveHealthIndicator mongoHealthIndicator(ObjectProvider<ReactiveMongoTemplate> reactiveTemplates,
+                                                 ObjectProvider<MongoTemplate> synchronousTemplates) {
+        ReactiveMongoTemplate reactiveTemplate = reactiveTemplates.getIfAvailable();
+        MongoTemplate synchronousTemplate = synchronousTemplates.getIfAvailable();
+        return new AbstractReactiveHealthIndicator() {
+            @Override
+            protected Mono<Health> doHealthCheck(Health.Builder builder) {
+                Mono<Document> ping;
+                if (reactiveTemplate != null) {
+                    ping = Mono.defer(() -> reactiveTemplate.executeCommand(new Document("ping", 1)));
+                } else if (synchronousTemplate != null) {
+                    ping = Mono.fromCallable(() -> synchronousTemplate.executeCommand(new Document("ping", 1)))
+                            .subscribeOn(Schedulers.boundedElastic());
+                } else {
+                    return Mono.error(new IllegalStateException("No configured Mongo template is available"));
+                }
+                return ping
+                        .map(result -> builder.up().build());
+            }
+        };
     }
 }

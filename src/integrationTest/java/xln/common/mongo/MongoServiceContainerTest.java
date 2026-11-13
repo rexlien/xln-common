@@ -10,6 +10,9 @@ import org.bson.types.ObjectId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+import org.springframework.boot.health.contributor.ReactiveHealthIndicator;
+import org.springframework.boot.health.contributor.Status;
+import org.springframework.core.env.MapPropertySource;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.domain.Sort;
@@ -209,6 +212,8 @@ public class MongoServiceContainerTest {
                     assertSame(reactive, service.getSpringTemplate(ReactiveMongoTemplate.class));
                     assertNull(service.getMongoTemplate("absent"));
                     assertNull(service.getReactiveMongoTemplate("absent"));
+                    var health = context.getBean("mongoHealthIndicator", ReactiveHealthIndicator.class);
+                    assertEquals(Status.UP, health.health().block(DATABASE_DEADLINE).getStatus());
 
                     assertTimeoutPreemptively(DATABASE_DEADLINE, () -> {
                         assertEquals(1.0, sync.executeCommand(new Document("ping", 1)).getDouble("ok"));
@@ -317,6 +322,8 @@ public class MongoServiceContainerTest {
 
                     context.close();
                     assertFalse(context.isActive());
+                    assertEquals(Status.DOWN, health.health().block(DATABASE_DEADLINE).getStatus(),
+                            "The indicator must use the owning client and report its closure");
                     assertTimeoutPreemptively(DATABASE_DEADLINE, () -> {
                         assertEquals(1.0, probe.getDatabase(database).runCommand(new Document("ping", 1)).getDouble("ok"));
                         ClientSessionException closed = assertThrows(ClientSessionException.class,
@@ -357,6 +364,9 @@ public class MongoServiceContainerTest {
         config.setMongoConfigs(Map.of("fixture", server));
         config.setAutoConfigSpringTemplate("fixture");
         AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext();
+        context.getEnvironment().getPropertySources().addFirst(new MapPropertySource("fixture",
+                Map.of("xln.mongo-config.autoConfigSpringTemplate", "fixture")));
+        context.registerBean(MongoConfig.class, () -> config);
         context.registerBean(MongoService.class, () -> new MongoService(config,
                 new ProtobufService(List.of(new DefaultProtobufConfig()))));
         try {

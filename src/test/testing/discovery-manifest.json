@@ -506,6 +506,15 @@
   ],
   "unit": [
     {
+      "className": "xln.common.mongo.MongoHealthConfigurationTest",
+      "source": "src/test/java/xln/common/mongo/MongoHealthConfigurationTest.java",
+      "methods": [
+        "templateOnlyConfigurationPassesStrictHealthGroupValidationAndReportsUp",
+        "unavailableMongoReportsDownInsteadOfFailingTheHealthPublisher",
+        "synchronousOnlyMongoRetainsHealthWithoutBlockingTheSubscriberThread"
+      ]
+    },
+    {
       "className": "xln.common.mongo.MongoServiceConfigurationTest",
       "source": "src/test/java/xln/common/mongo/MongoServiceConfigurationTest.java",
       "methods": [
