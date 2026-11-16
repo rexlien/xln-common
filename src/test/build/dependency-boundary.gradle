@@ -42,11 +42,27 @@ gradle.projectsEvaluated {
                                  'org.apache.httpcomponents:httpclient': '4.5.14',
                                  'org.apache.httpcomponents:httpmime': '4.5.14',
                                  'org.apache.httpcomponents:httpcore': '4.4.16']
+    def providedSecurityVersions = ['io.vertx:vertx-core': '4.5.36',
+                                    'io.vertx:vertx-web-client': '4.5.36',
+                                    'io.vertx:vertx-web-common': '4.5.36',
+                                    'io.vertx:vertx-auth-common': '4.5.36',
+                                    'io.vertx:vertx-uri-template': '4.5.36',
+                                    'org.apache.ivy:ivy': '2.6.0',
+                                    'org.apache.parquet:parquet-column': '1.18.1',
+                                    'org.apache.parquet:parquet-common': '1.18.1',
+                                    'org.apache.parquet:parquet-encoding': '1.18.1',
+                                    'org.apache.parquet:parquet-format-structures': '1.18.1',
+                                    'org.apache.parquet:parquet-hadoop': '1.18.1',
+                                    'org.apache.parquet:parquet-jackson': '1.18.1',
+                                    'org.apache.parquet:parquet-variant': '1.18.1',
+                                    'org.apache.ws.xmlschema:xmlschema-core': '2.3.3',
+                                    'org.apache.zookeeper:zookeeper': '3.9.6',
+                                    'org.apache.zookeeper:zookeeper-jute': '3.9.6']
     def securityVersion = { String group, String name ->
         if (group == 'com.fasterxml.jackson.core' && name == 'jackson-annotations') return '2.21'
         if (group == 'com.fasterxml.jackson' || group?.startsWith('com.fasterxml.jackson.')) return '2.21.8'
         if (group == 'tools.jackson' || group?.startsWith('tools.jackson.')) return '3.1.8'
-        (codecVersions + lowerSeverityVersions)["${group}:${name}".toString()]
+        (codecVersions + lowerSeverityVersions + providedSecurityVersions)["${group}:${name}".toString()]
     }
     def requiredJackson = ['com.fasterxml.jackson.core:jackson-annotations',
                            'com.fasterxml.jackson.core:jackson-core', 'com.fasterxml.jackson.core:jackson-databind',
@@ -104,7 +120,7 @@ gradle.projectsEvaluated {
             }
             if (project.plugins.hasPlugin('org.springframework.boot')) mismatches.add('Library must not apply the Boot application plugin')
             def managed = project.dependencyManagement.managedVersions
-            (requiredJackson + codecVersions.keySet() + lowerSeverityVersions.keySet()).each { module ->
+            (requiredJackson + codecVersions.keySet() + lowerSeverityVersions.keySet() + providedSecurityVersions.keySet()).each { module ->
                 def coordinates = module.split(':')
                 def expected = securityVersion(coordinates[0], coordinates[1])
                 if (managed[module] != expected) mismatches.add("Shared security management: ${module} must be ${expected}, actual ${managed[module]}")
@@ -185,6 +201,13 @@ gradle.projectsEvaluated {
                     }
                     if (scope in runtimeScopes || scope in ['compileClasspath', 'compileProtoPath']) {
                         required += codecVersions.collect { module, version -> "${module}:${version}".toString() }
+                    }
+                    if (scope in ['compileClasspath', 'compileProtoPath']) {
+                        required += ['io.vertx:vertx-core', 'io.vertx:vertx-web-client',
+                                     'org.apache.ivy:ivy', 'org.apache.parquet:parquet-hadoop',
+                                     'org.apache.ws.xmlschema:xmlschema-core', 'org.apache.zookeeper:zookeeper'].collect { module ->
+                            "${module}:${providedSecurityVersions[module]}".toString()
+                        }
                     }
                     def missing = required.findAll { !components.contains(it) }
                     if (!missing.empty) throw new GradleException("${scope}: missing required resolved security/platform components: ${missing}")

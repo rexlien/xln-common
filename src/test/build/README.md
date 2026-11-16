@@ -49,6 +49,13 @@ python3 src/test/build/run-gradle.py extractIncludeProto --console=plain --no-da
 
 The security policy aligns Jackson 2 modules to 2.21.8, Jackson 3 modules to 3.1.8 and their shared annotations to 2.21, using the two published BOMs. It manages `at.yawk.lz4:lz4-java:1.11.4`, `zstd-jni:1.5.7-14` and `snappy-java:1.1.10.10`; Kafka stays Boot-managed at 4.2.2. Declaration checks still reject independent pins, including pins matching these fixes. Resolved checks independently assert every present Jackson/codec component in all nine graphs, require the Jackson families in all application scopes and the codecs in runtime and Spark/protobuf compile scopes, and retain every other platform, Scala/Spark, loader and competing-provider check. The R2DBC executable fixture also requires the fixed JARs in its actual nested archive.
 
+The shared policy also manages Spark's provided transitives: Vert.x 4.5.36,
+Ivy 2.6.0, Parquet 1.18.1, XMLSchema 2.3.3 and ZooKeeper/jute 3.9.6. Graph checks
+require the affected components in the Spark/protobuf compile graphs and verify
+aligned siblings whenever present. Spark remains compile-only at 4.2.1, and Boot
+retains Netty ownership. Run the Spark API consumer check as well as `check` and
+an unfiltered Snyk scan; a runtime-only scan cannot qualify this provided graph.
+
 The shared application convention has an isolated regression check, independent
 of deferred consumer migrations. Stage a new temporary directory, then run each
 order through the same monitored runner:
