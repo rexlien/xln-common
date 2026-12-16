@@ -54,7 +54,7 @@ def expected = ['com.fasterxml.jackson.core:jackson-annotations': '2.21',
                 'tools.jackson.module:jackson-module-kotlin': '3.1.8',
                 'tools.jackson.module:jackson-module-scala_2.13': '3.1.8',
                 'at.yawk.lz4:lz4-java': '1.11.4',
-                'com.github.luben:zstd-jni': '1.5.7-14',
+                'com.github.luben:zstd-jni': '1.6.0-2',
                 'org.xerial.snappy:snappy-java': '1.1.10.10',
                 'ch.qos.logback:logback-classic': '1.6.6',
                 'ch.qos.logback:logback-core': '1.6.6',
@@ -104,8 +104,8 @@ tasks.register('verifySharedApplicationConvention') {
             expect(plugins.contains(required), "Actual plugin classpath missing ${required}")
         }
         def managed = project.dependencyManagement.managedVersions
-        expect(managed['org.springframework.boot:spring-boot'] == '4.1.2', 'Canonical Boot 4.1.2 BOM missing')
-        expect(managed['org.springframework.boot:spring-boot-starter-test'] == '4.1.2', 'Boot starter-test must remain 4.1.2')
+        expect(managed['org.springframework.boot:spring-boot'] == '4.1.3', 'Canonical Boot 4.1.3 BOM missing')
+        expect(managed['org.springframework.boot:spring-boot-starter-test'] == '4.1.3', 'Boot starter-test must remain 4.1.3')
         expect(managed['jakarta.validation:jakarta.validation-api'] == '3.1.1', 'Retain stable Validation API; no prerelease workaround')
         expected.each { module, version ->
             expect(managed[module] == version, "Managed ${module}: expected ${version}, actual ${managed[module]}")
@@ -165,7 +165,8 @@ tasks.register('verifySharedApplicationConvention') {
         }
         // Gradle uses the last import; Maven uses the first. The publishing plugin reverses them.
         expect(importedBoms == ['tools.jackson:jackson-bom:3.1.8', 'com.fasterxml.jackson:jackson-bom:2.21.8',
-                                'org.springframework.boot:spring-boot-dependencies:4.1.2'],
+                                'org.mongodb:mongodb-driver-bom:5.14.0', 'io.netty:netty-bom:4.2.22.Final',
+                                'org.springframework.boot:spring-boot-dependencies:4.1.3'],
                 "Published BOM imports must give security precedence under Maven first-import semantics: ${importedBoms}")
         explicitlyManaged.each { module ->
             expect(exportedManaged[module] == expected[module], "Published shared security management missing: ${module}")

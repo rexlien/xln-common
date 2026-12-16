@@ -27,7 +27,7 @@ gradle.projectsEvaluated {
     def loaderScope = 'r2dbcExecutableLoader'
     // Independent acceptance values, rather than copying the policy's declared versions.
     def codecVersions = ['at.yawk.lz4:lz4-java': '1.11.4',
-                         'com.github.luben:zstd-jni': '1.5.7-14',
+                         'com.github.luben:zstd-jni': '1.6.0-2',
                          'org.xerial.snappy:snappy-java': '1.1.10.10']
     def lowerSeverityVersions = ['ch.qos.logback:logback-classic': '1.6.6',
                                  'ch.qos.logback:logback-core': '1.6.6',
@@ -126,11 +126,11 @@ gradle.projectsEvaluated {
                 if (managed[module] != expected) mismatches.add("Shared security management: ${module} must be ${expected}, actual ${managed[module]}")
             }
             if (managed['org.apache.kafka:kafka-clients'] != '4.2.2') {
-                mismatches.add('Kafka client must remain at canonical Boot 4.1.2 version 4.2.2')
+                mismatches.add('Kafka client must remain at canonical Boot 4.1.3 version 4.2.2')
             }
-            if (managed['org.springframework.boot:spring-boot-starter-test'] != '4.1.2' ||
+            if (managed['org.springframework.boot:spring-boot-starter-test'] != '4.1.3' ||
                     managed['jakarta.validation:jakarta.validation-api'] != '3.1.1') {
-                mismatches.add('Retain Boot starter-test 4.1.2 and stable Jakarta Validation API 3.1.1; no prerelease workaround')
+                mismatches.add('Retain Boot starter-test 4.1.3 and stable Jakarta Validation API 3.1.1; no prerelease workaround')
             }
             def declaredSpark = project.configurations.getByName('compileOnly').dependencies.findAll { it.group == 'org.apache.spark' }
             if (declaredSpark.collect { it.name }.toSet() != sparkModules || declaredSpark.size() != sparkModules.size()) {
@@ -195,7 +195,7 @@ gradle.projectsEvaluated {
                          'ch.qos.logback:logback-classic:1.6.6', 'ch.qos.logback:logback-core:1.6.6',
                          'jakarta.validation:jakarta.validation-api:3.1.1']
                     if (scope.startsWith('test') || scope.startsWith('integrationTest')) {
-                        required += ['org.springframework.boot:spring-boot-starter-test:4.1.2',
+                        required += ['org.springframework.boot:spring-boot-starter-test:4.1.3',
                                      'net.minidev:json-smart:2.6.1', 'net.minidev:accessors-smart:2.6.1',
                                      'org.ow2.asm:asm:9.11.1']
                     }

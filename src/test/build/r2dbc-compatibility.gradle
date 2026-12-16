@@ -64,7 +64,7 @@ gradle.projectsEvaluated {
                                                 'jackson-module-kotlin-2.21.8.jar',
                                                 'jackson-core-3.1.8.jar', 'jackson-databind-3.1.8.jar',
                                                 'jackson-module-kotlin-3.1.8.jar', 'jackson-module-scala_2.13-3.1.8.jar',
-                                                'lz4-java-1.11.4.jar', 'zstd-jni-1.5.7-14.jar', 'snappy-java-1.1.10.10.jar']
+                                                'lz4-java-1.11.4.jar', 'zstd-jni-1.6.0-2.jar', 'snappy-java-1.1.10.10.jar']
                 def manifest = new java.util.jar.Manifest(zip.getInputStream(zip.getEntry('META-INF/MANIFEST.MF')))
                 if (manifest.mainAttributes.getValue('Main-Class') != 'org.springframework.boot.loader.launch.JarLauncher' ||
                         manifest.mainAttributes.getValue('Start-Class') != 'xln.common.r2dbc.R2dbcExecutableCompatibility' ||
