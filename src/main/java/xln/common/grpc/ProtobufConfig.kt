@@ -51,7 +51,13 @@ class ProtobufService(private val protobufConfigAwares: List<ProtobufConfigAware
         return protobufRegistry
     }
 
-    fun createObjectMapper() : ObjectMapper {
+    fun createObjectMapper(): ObjectMapper = objectMapperBuilder().build()
+
+    fun createRestRequestMapper(): ObjectMapper = objectMapperBuilder()
+        .constructorDetector(Utils.REST_REQUEST_CONSTRUCTOR_DETECTOR)
+        .build()
+
+    private fun objectMapperBuilder(): JsonMapper.Builder {
 
         val objMapper = Utils.createObjectMapper()
         val module = SimpleModule()
@@ -73,7 +79,7 @@ class ProtobufService(private val protobufConfigAwares: List<ProtobufConfigAware
                 return deserializer
             }
         })
-        return objMapper.rebuild<JsonMapper, JsonMapper.Builder>().addModule(module).build()
+        return objMapper.rebuild<JsonMapper, JsonMapper.Builder>().addModule(module)
     }
 
     fun toJson(message: Message) : String {

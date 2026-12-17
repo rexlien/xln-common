@@ -67,7 +67,7 @@ abstract class EtcdRestController<T: Message>(protected val etcd: EtcdClient, pr
 
     protected suspend fun putOne(id: String, body: String, beforeSave: suspend (oldObj:T?, obj: T) -> Unit = { _: T?, _: T -> }): ResponseEntity<Any> {
 
-        val objectMapper =  protobufService!!.createObjectMapper()
+        val objectMapper = protobufService.createRestRequestMapper()
         var document: EtcdDocument<T>?
         try {
             document = objectMapper.readValue(body, EtcdDocument<T>().javaClass)//readObject(body, objectMapper)

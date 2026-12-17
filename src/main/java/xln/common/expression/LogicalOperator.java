@@ -1,17 +1,19 @@
 package xln.common.expression;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
-import java.lang.reflect.Array;
 import java.util.*;
 
 @Data
-@NoArgsConstructor
 public class LogicalOperator implements Element {
 
     private List<Element> elements = new ArrayList<>();
     private int op = Const.OP_TYPE_AND;
+
+    @JsonCreator
+    public LogicalOperator() {
+    }
 
     public LogicalOperator(int op, Element... elems) {
         this.op = op;

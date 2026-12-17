@@ -6,6 +6,7 @@ import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JavaType;
 import tools.jackson.databind.MapperFeature;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.cfg.ConstructorDetector;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 import tools.jackson.databind.jsontype.impl.DefaultTypeResolverBuilder;
@@ -14,6 +15,9 @@ import tools.jackson.module.kotlin.KotlinModule;
 import com.google.protobuf.Message;
 
 public class Utils {
+
+    public static final ConstructorDetector REST_REQUEST_CONSTRUCTOR_DETECTOR =
+            ConstructorDetector.DEFAULT.withAllowImplicitWithDefaultConstructor(false);
 
     //create resolver that skip container type, which might break json.
     public static DefaultTypeResolverBuilder createJsonCompliantResolverBuilder(DefaultTyping deaultTyping) {

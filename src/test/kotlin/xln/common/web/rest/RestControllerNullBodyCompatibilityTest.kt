@@ -1,6 +1,5 @@
 package xln.common.web.rest
 
-import tools.jackson.databind.json.JsonMapper
 import com.google.protobuf.StringValue
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.*
@@ -17,7 +16,7 @@ import xln.common.service.MongoService
 class RestControllerNullBodyCompatibilityTest {
     @Test
     fun mongoNullJsonAndMalformedJsonKeepStatusAndEmptyBody() = runBlocking {
-        val protobuf = protobufService()
+        val protobuf = ProtobufService(emptyList())
         val repository = mock(RestMongoRepository::class.java) as RestMongoRepository<Any>
         val controller = object : AdminRestController<Any>(repository, Any::class.java, mock(MongoService::class.java)) {
             suspend fun put(body: String): ResponseEntity<*> = putOne("fixture", body)
@@ -38,7 +37,7 @@ class RestControllerNullBodyCompatibilityTest {
     @Test
     fun etcdNullJsonAndMalformedJsonKeepStatusAndEmptyBody() = runBlocking {
         val client = mock(EtcdClient::class.java)
-        val controller = object : EtcdRestController<StringValue>(client, protobufService(), StringValue::class.java, "fixture/") {
+        val controller = object : EtcdRestController<StringValue>(client, ProtobufService(emptyList()), StringValue::class.java, "fixture/") {
             override suspend fun createEtcdDocument(key: String, msg: StringValue) = EtcdDocument<StringValue>()
             suspend fun put(body: String): ResponseEntity<*> = putOne("fixture", body)
         }
@@ -51,9 +50,4 @@ class RestControllerNullBodyCompatibilityTest {
         verifyNoInteractions(client)
     }
 
-    private fun protobufService(): ProtobufService {
-        val service = mock(ProtobufService::class.java)
-        `when`(service.createObjectMapper()).thenReturn(JsonMapper.builder().build())
-        return service
-    }
 }

@@ -190,7 +190,7 @@ abstract class AdminRestController<T : Any>(protected val repository: RestMongoR
 
     protected suspend fun putOne(id: String, body: String, beforeSave: suspend (oldObj:T?, obj: T) -> Unit = { _: T?, _: T -> }): ResponseEntity<Any> {
 
-        val objectMapper =  protobufService!!.createObjectMapper()
+        val objectMapper = protobufService!!.createRestRequestMapper()
         var obj: T?
         try {
             obj = objectMapper.readValue(body, entityClazz)//readObject(body, objectMapper)
@@ -240,7 +240,7 @@ abstract class AdminRestController<T : Any>(protected val repository: RestMongoR
 
     protected suspend fun createOne(body: String, afterCreated: suspend (obj: T) -> Unit = {}): ResponseEntity<Any> {
 
-        val objectMapper =  protobufService!!.createObjectMapper()
+        val objectMapper = protobufService!!.createRestRequestMapper()
         var obj: T? = null
         try {
             obj = objectMapper.readValue(body, entityClazz)
