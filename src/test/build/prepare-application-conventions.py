@@ -46,13 +46,13 @@ version = '1.0'
 CONVENTION_APPLY_ORDER
 
 def expected = ['com.fasterxml.jackson.core:jackson-annotations': '2.21',
-                'com.fasterxml.jackson.core:jackson-core': '2.21.8',
-                'com.fasterxml.jackson.core:jackson-databind': '2.21.8',
-                'com.fasterxml.jackson.module:jackson-module-kotlin': '2.21.8',
-                'tools.jackson.core:jackson-core': '3.1.8',
-                'tools.jackson.core:jackson-databind': '3.1.8',
-                'tools.jackson.module:jackson-module-kotlin': '3.1.8',
-                'tools.jackson.module:jackson-module-scala_2.13': '3.1.8',
+                'com.fasterxml.jackson.core:jackson-core': '2.21.10',
+                'com.fasterxml.jackson.core:jackson-databind': '2.21.10',
+                'com.fasterxml.jackson.module:jackson-module-kotlin': '2.21.10',
+                'tools.jackson.core:jackson-core': '3.1.10',
+                'tools.jackson.core:jackson-databind': '3.1.10',
+                'tools.jackson.module:jackson-module-kotlin': '3.1.10',
+                'tools.jackson.module:jackson-module-scala_2.13': '3.1.10',
                 'at.yawk.lz4:lz4-java': '1.11.4',
                 'com.github.luben:zstd-jni': '1.6.0-2',
                 'org.xerial.snappy:snappy-java': '1.1.10.10',
@@ -68,7 +68,7 @@ def expected = ['com.fasterxml.jackson.core:jackson-annotations': '2.21',
                 'org.apache.httpcomponents:httpclient': '4.5.14',
                 'org.apache.httpcomponents:httpmime': '4.5.14',
                 'org.apache.httpcomponents:httpcore': '4.4.16',
-                'org.apache.kafka:kafka-clients': '4.2.2']
+                'org.apache.kafka:kafka-clients': '4.4.0']
 def explicitlyManaged = ['at.yawk.lz4:lz4-java', 'com.github.luben:zstd-jni', 'org.xerial.snappy:snappy-java',
                          'ch.qos.logback:logback-classic', 'ch.qos.logback:logback-core',
                          'net.minidev:json-smart', 'net.minidev:accessors-smart',
@@ -100,7 +100,7 @@ tasks.register('verifySharedApplicationConvention') {
         def plugins = pluginResult.allComponents.collect { it.moduleVersion }.findAll { it != null }
                 .collect { "${it.group}:${it.name}:${it.version}".toString() }
         // The Boot Gradle plugin classpath resolves separately from the application BOM.
-        ['tools.jackson.core:jackson-core:3.1.9', 'tools.jackson.core:jackson-databind:3.1.9',
+        ['tools.jackson.core:jackson-core:3.1.10', 'tools.jackson.core:jackson-databind:3.1.10',
          'com.fasterxml.jackson.core:jackson-annotations:2.21', 'org.apache.commons:commons-lang3:3.20.0'].each { required ->
             expect(plugins.contains(required), "Actual plugin classpath missing ${required}")
         }
@@ -140,10 +140,10 @@ tasks.register('verifySharedApplicationConvention') {
             }
             selected.each { module, version ->
                 if (module.startsWith('com.fasterxml.jackson') && module != 'com.fasterxml.jackson.core:jackson-annotations') {
-                    expect(version == '2.21.8', "${scope}: mixed Jackson 2 family ${module}:${version}")
+                    expect(version == '2.21.10', "${scope}: mixed Jackson 2 family ${module}:${version}")
                 }
                 if (module.startsWith('tools.jackson')) {
-                    expect(version == '3.1.8', "${scope}: mixed Jackson 3 family ${module}:${version}")
+                    expect(version == '3.1.10', "${scope}: mixed Jackson 3 family ${module}:${version}")
                 }
             }
             logger.lifecycle("Verified ${scope}: Jackson, codecs, Logback, minidev, ASM and Boot-managed Kafka.")
@@ -165,7 +165,7 @@ tasks.register('verifySharedApplicationConvention') {
                     dependency.parentNode.parentNode.nodeName == 'dependencyManagement') exportedManaged[module] = version
         }
         // Gradle uses the last import; Maven uses the first. The publishing plugin reverses them.
-        expect(importedBoms == ['tools.jackson:jackson-bom:3.1.8', 'com.fasterxml.jackson:jackson-bom:2.21.8',
+        expect(importedBoms == ['tools.jackson:jackson-bom:3.1.10', 'com.fasterxml.jackson:jackson-bom:2.21.10',
                                 'org.mongodb:mongodb-driver-bom:5.14.0', 'io.netty:netty-bom:4.2.22.Final',
                                 'org.springframework.boot:spring-boot-dependencies:4.1.4'],
                 "Published BOM imports must give security precedence under Maven first-import semantics: ${importedBoms}")

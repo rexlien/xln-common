@@ -14,7 +14,6 @@ import org.apache.kafka.common.config.ConfigResource;
 import org.apache.kafka.common.config.TopicConfig;
 import org.apache.kafka.common.serialization.ByteArrayDeserializer;
 import org.apache.kafka.common.serialization.ByteArraySerializer;
-import org.apache.kafka.common.utils.AppInfoParser;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -23,13 +22,16 @@ import org.testcontainers.kafka.KafkaContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Properties;
 import java.util.UUID;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.jar.JarFile;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -43,6 +45,16 @@ public class KafkaCompressionContainerTest {
 
     @BeforeAll
     static void startBrokerAndProveReadiness() throws Exception {
+        Path clientJar = Path.of(KafkaConsumer.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+        try (var jar = new JarFile(clientJar.toFile())) {
+            var metadata = jar.getJarEntry("kafka/kafka-version.properties");
+            assertNotNull(metadata, "The loaded Kafka client JAR must publish its version");
+            var version = new Properties();
+            try (var input = jar.getInputStream(metadata)) {
+                version.load(input);
+            }
+            assertEquals("4.4.0", version.getProperty("version"), "Qualify the approved native Kafka client");
+        }
         try {
             BROKER.start();
             Admin admin = admin();
@@ -86,7 +98,6 @@ public class KafkaCompressionContainerTest {
     }
 
     private static void roundTripCompressedRecords(String codec) throws Exception {
-        assertEquals("4.2.2", AppInfoParser.getVersion(), "Qualify the approved native Kafka client");
         String topic = "compression-" + codec + "-" + UUID.randomUUID();
         TopicPartition partition = new TopicPartition(topic, 0);
         Admin admin = admin();
