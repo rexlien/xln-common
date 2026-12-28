@@ -38,10 +38,10 @@ gradle.projectsEvaluated {
             }
             expect(!project.plugins.hasPlugin('org.springframework.boot'), 'Plain library must not apply the Boot application plugin')
             def managed = project.dependencyManagement.managedVersions
-            expect(managed['org.springframework.boot:spring-boot'] == '4.1.3',
-                    "Boot BOM: expected 4.1.3, actual ${managed['org.springframework.boot:spring-boot']}")
-            expect(managed['org.springframework.boot:spring-boot-loader'] == '4.1.3',
-                    "Boot fixture loader: expected 4.1.3, actual ${managed['org.springframework.boot:spring-boot-loader']}")
+            expect(managed['org.springframework.boot:spring-boot'] == '4.1.4',
+                    "Boot BOM: expected 4.1.4, actual ${managed['org.springframework.boot:spring-boot']}")
+            expect(managed['org.springframework.boot:spring-boot-loader'] == '4.1.4',
+                    "Boot fixture loader: expected 4.1.4, actual ${managed['org.springframework.boot:spring-boot-loader']}")
             ['com.fasterxml.jackson.core:jackson-annotations': '2.21',
              'com.fasterxml.jackson.core:jackson-core': '2.21.8',
              'com.fasterxml.jackson.core:jackson-databind': '2.21.8',
@@ -81,7 +81,7 @@ gradle.projectsEvaluated {
              'org.apache.ws.xmlschema:xmlschema-core': '2.3.3',
              'org.apache.zookeeper:zookeeper': '3.9.6',
              'org.apache.zookeeper:zookeeper-jute': '3.9.6',
-             'org.springframework.boot:spring-boot-starter-test': '4.1.3',
+             'org.springframework.boot:spring-boot-starter-test': '4.1.4',
              'io.netty:netty-codec-classes-quic': '4.2.22.Final',
              'io.netty:netty-codec-http3': '4.2.22.Final',
              'org.mongodb:bson': '5.14.0',
@@ -123,7 +123,7 @@ gradle.projectsEvaluated {
             if (!mismatches.empty) {
                 throw new GradleException('Toolchain/plain-JAR configuration mismatches:\n - ' + mismatches.join('\n - '))
             }
-            logger.lifecycle('Verified Gradle 8.14.6, JVM/toolchain 17, all Java/Kotlin/Scala targets 17, Boot 4.1.3 with central security policy, Kotlin 2.3.21, protobuf plugin/generator configuration, plain library JAR configuration.')
+            logger.lifecycle('Verified Gradle 8.14.6, JVM/toolchain 17, all Java/Kotlin/Scala targets 17, Boot 4.1.4 with central security policy, Kotlin 2.3.21, protobuf plugin/generator configuration, plain library JAR configuration.')
             logger.lifecycle('Configuration only: no production sources compiled and no JAR was created or inspected.')
         }
     }

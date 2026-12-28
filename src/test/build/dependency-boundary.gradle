@@ -126,11 +126,13 @@ gradle.projectsEvaluated {
                 if (managed[module] != expected) mismatches.add("Shared security management: ${module} must be ${expected}, actual ${managed[module]}")
             }
             if (managed['org.apache.kafka:kafka-clients'] != '4.2.2') {
-                mismatches.add('Kafka client must remain at canonical Boot 4.1.3 version 4.2.2')
+                mismatches.add('Kafka client must remain at canonical Boot 4.1.4 version 4.2.2')
             }
-            if (managed['org.springframework.boot:spring-boot-starter-test'] != '4.1.3' ||
-                    managed['jakarta.validation:jakarta.validation-api'] != '3.1.1') {
-                mismatches.add('Retain Boot starter-test 4.1.3 and stable Jakarta Validation API 3.1.1; no prerelease workaround')
+            if (managed['org.springframework.boot:spring-boot-starter-test'] != '4.1.4') {
+                mismatches.add("Boot starter-test: expected 4.1.4, actual ${managed['org.springframework.boot:spring-boot-starter-test']}")
+            }
+            if (managed['jakarta.validation:jakarta.validation-api'] != '3.1.1') {
+                mismatches.add('Retain stable Jakarta Validation API 3.1.1; no prerelease workaround')
             }
             def declaredSpark = project.configurations.getByName('compileOnly').dependencies.findAll { it.group == 'org.apache.spark' }
             if (declaredSpark.collect { it.name }.toSet() != sparkModules || declaredSpark.size() != sparkModules.size()) {
@@ -173,6 +175,9 @@ gradle.projectsEvaluated {
                     def scalaSpark = scalaSparkMismatch(id.group, id.module, id.version)
                     if (scalaSpark) throw new GradleException("${scope}: ${scalaSpark}")
                     if (scope in runtimeScopes && forbidden(id.group, id.module)) throw new GradleException("${scope}: build implementation leaked: ${module}")
+                    if (scope in applicationScopes && id.group == 'org.springframework' && id.version != '7.0.12') {
+                        throw new GradleException("${scope}: ${module} must use Spring Framework 7.0.12, actual ${id.version}")
+                    }
                     if (scope in applicationScopes && id.group == 'org.springframework.boot' && id.module == 'spring-boot-loader') {
                         throw new GradleException("${scope}: executable loader must remain fixture-only")
                     }
@@ -195,9 +200,14 @@ gradle.projectsEvaluated {
                          'ch.qos.logback:logback-classic:1.6.6', 'ch.qos.logback:logback-core:1.6.6',
                          'jakarta.validation:jakarta.validation-api:3.1.1']
                     if (scope.startsWith('test') || scope.startsWith('integrationTest')) {
-                        required += ['org.springframework.boot:spring-boot-starter-test:4.1.3',
+                        required += ['org.springframework.boot:spring-boot-starter-test:4.1.4',
                                      'net.minidev:json-smart:2.6.1', 'net.minidev:accessors-smart:2.6.1',
                                      'org.ow2.asm:asm:9.11.1']
+                    }
+                    if (scope in runtimeScopes) {
+                        required += ['org.springframework.boot:spring-boot-webflux:4.1.4',
+                                     'org.springframework.kafka:spring-kafka:4.1.4',
+                                     'com.google.guava:guava:33.8.0-jre']
                     }
                     if (scope in runtimeScopes || scope in ['compileClasspath', 'compileProtoPath']) {
                         required += codecVersions.collect { module, version -> "${module}:${version}".toString() }
