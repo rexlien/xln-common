@@ -9,8 +9,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.PropertiesPropertySource;
 import org.springframework.core.env.PropertySource;
+import org.springframework.util.ClassUtils;
 
 import java.util.Iterator;
+import java.util.Map;
 import java.util.Properties;
 
 @Configuration
@@ -43,31 +45,15 @@ public class AppPreparedEvent implements ApplicationListener<ApplicationPrepared
 
         environment.getPropertySources().addLast(new PropertiesPropertySource("bases-props", props));
 
-        LoggerContext loggerContext = (LoggerContext) LoggerFactory.getILoggerFactory();
-
         Properties overrideProps = new Properties();
         var osEnv = event.getApplicationContext().getEnvironment().getSystemEnvironment();
         String name = (String)osEnv.get("XLN_APP");
         if(name != null) {
             overrideProps.put("xln.common.config.appName", name);
-            loggerContext.putProperty("xln.app", name);
-        } else {
-            var appProperty = event.getApplicationContext().getEnvironment().getProperty("xln.common.config.appName");
-            if(appProperty != null) {
-                loggerContext.putProperty("xln.app", appProperty);
-            }
         }
-
-        osEnv.forEach((k, v) -> {
-            if(k.startsWith("XLN_K8S")) {
-                loggerContext.putProperty(k, (String)osEnv.get(k));
-
-            }
-        });
-
         String[] activeProfiles = environment.getActiveProfiles();
-        if(activeProfiles.length > 0) {
-            loggerContext.putProperty("xln.phase", activeProfiles[0]);
+        if (ClassUtils.isPresent("ch.qos.logback.classic.LoggerContext", AppPreparedEvent.class.getClassLoader())) {
+            LogbackMetadata.apply(environment, osEnv, name, activeProfiles);
         }
 
         /*
@@ -97,6 +83,31 @@ public class AppPreparedEvent implements ApplicationListener<ApplicationPrepared
 
             log.info(propertySource.getName(), propertySource.toString());
 
+        }
+    }
+
+    private static final class LogbackMetadata {
+        private static void apply(ConfigurableEnvironment environment, Map<String, Object> osEnv,
+                                  String name, String[] activeProfiles) {
+            if (!(LoggerFactory.getILoggerFactory() instanceof LoggerContext loggerContext)) {
+                return;
+            }
+            if (name != null) {
+                loggerContext.putProperty("xln.app", name);
+            } else {
+                String appProperty = environment.getProperty("xln.common.config.appName");
+                if (appProperty != null) {
+                    loggerContext.putProperty("xln.app", appProperty);
+                }
+            }
+            osEnv.forEach((key, value) -> {
+                if (key.startsWith("XLN_K8S")) {
+                    loggerContext.putProperty(key, (String) value);
+                }
+            });
+            if (activeProfiles.length > 0) {
+                loggerContext.putProperty("xln.phase", activeProfiles[0]);
+            }
         }
     }
 }
